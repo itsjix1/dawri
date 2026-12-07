@@ -1,4 +1,6 @@
-# Wiqaya | وقاية — Project Plan
+# Dawri | دوري — Project Plan
+
+> Your preventive maintenance partner · شريك الصيانة الوقائية
 
 Preventive maintenance for homes and cars. Users register their assets, the app
 generates a maintenance schedule automatically, reminds them before things break,
@@ -197,7 +199,7 @@ again when the details change.
 | `performed_at` | date        |                                           |
 | `odometer_km`  | int         | cars only                                 |
 | `cost_iqd`     | int         | ≥ 0                                       |
-| `performed_by` | text        | `self`, `wiqaya_technician`, `other`      |
+| `performed_by` | text        | `self`, `dawri_technician`, `other`      |
 | `notes`        | text        |                                           |
 
 Yearly spending summary: a view, `asset_yearly_spending`

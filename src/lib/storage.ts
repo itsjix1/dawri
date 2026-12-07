@@ -16,5 +16,5 @@ export const storage = {
 };
 
 export const StorageKeys = {
-  language: 'wiqaya.language',
+  language: 'dawri.language',
 } as const;

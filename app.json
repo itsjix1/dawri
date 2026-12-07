@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Wiqaya",
-    "slug": "wiqaya",
+    "name": "Dawri",
+    "slug": "dawri",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "wiqaya",
+    "scheme": "dawri",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.wiqaya.app"
+      "bundleIdentifier": "com.itsjix1.dawri"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.wiqaya.app"
+      "package": "com.itsjix1.dawri"
     },
     "web": {
       "output": "static",

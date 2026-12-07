@@ -1,6 +1,6 @@
 {
-  "appName": "Wiqaya",
-  "tagline": "Fix it before it breaks",
+  "appName": "Dawri",
+  "tagline": "Your preventive maintenance partner",
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -40,7 +40,7 @@
     "greetingNoName": "Hello",
     "customer": {
       "title": "Your homes and cars",
-      "body": "Soon you'll add your assets here and Wiqaya will build their maintenance schedule automatically."
+      "body": "Soon you'll add your assets here and Dawri will build their maintenance schedule automatically."
     },
     "technician": {
       "title": "Your jobs",
