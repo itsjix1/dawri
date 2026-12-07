@@ -1,0 +1,125 @@
+import type { Session } from '@supabase/supabase-js';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type PropsWithChildren,
+} from 'react';
+
+import { fetchProfile, updateProfile as updateProfileApi } from '@/features/profile/api';
+import type { Profile, ProfileUpdate } from '@/features/profile/types';
+import type { Language } from '@/i18n';
+import { supabase } from '@/lib/supabase';
+
+type SignUpInput = { email: string; password: string; fullName: string; language: Language };
+
+type AuthContextValue = {
+  /** null = logged out */
+  session: Session | null;
+  profile: Profile | null;
+  /** true until we know whether a saved session exists */
+  initializing: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
+  /** Returns true when the user must confirm their email before signing in. */
+  signUp: (input: SignUpInput) => Promise<{ needsConfirmation: boolean }>;
+  signOut: () => Promise<void>;
+  updateProfile: (changes: ProfileUpdate) => Promise<void>;
+  refreshProfile: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: PropsWithChildren) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loadedProfile, setProfile] = useState<Profile | null>(null);
+  const [initializing, setInitializing] = useState(true);
+
+  const userId = session?.user.id ?? null;
+  // Only expose a profile that belongs to the current user (hides stale data after sign-out).
+  const profile = loadedProfile?.id === userId ? loadedProfile : null;
+
+  useEffect(() => {
+    // 1. Restore a saved session (if the user logged in before).
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setInitializing(false);
+    });
+
+    // 2. Keep `session` in sync with sign-in, sign-out and token refreshes.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // Load the profile (name, role, …) whenever the logged-in user changes.
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    fetchProfile(userId)
+      .then((p) => !cancelled && setProfile(p))
+      .catch((e) => console.warn('Could not load profile', e));
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  }, []);
+
+  const signUp = useCallback(async ({ email, password, fullName, language }: SignUpInput) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      // Read by the `handle_new_user` database trigger to fill in the profile.
+      options: { data: { full_name: fullName, preferred_language: language } },
+    });
+    if (error) throw error;
+    // With "Confirm email" ON in Supabase, there is no session until the link is clicked.
+    return { needsConfirmation: !data.session };
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return;
+    setProfile(await fetchProfile(userId));
+  }, [userId]);
+
+  const updateProfile = useCallback(
+    async (changes: ProfileUpdate) => {
+      if (!userId) return;
+      setProfile(await updateProfileApi(userId, changes));
+    },
+    [userId],
+  );
+
+  return (
+    <AuthContext.Provider
+      value={{
+        session,
+        profile,
+        initializing,
+        signIn,
+        signUp,
+        signOut,
+        updateProfile,
+        refreshProfile,
+      }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
+  return ctx;
+}

@@ -1,0 +1,79 @@
+{
+  "appName": "Wiqaya",
+  "tagline": "Fix it before it breaks",
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "saved": "Saved",
+    "comingSoon": "Coming in a later phase"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "welcomeBack": "Welcome back",
+    "createTitle": "Create your account",
+    "checkEmail": "Account created. Check your email to confirm it, then sign in.",
+    "errors": {
+      "emailInvalid": "Enter a valid email address",
+      "passwordShort": "Password must be at least 8 characters",
+      "nameRequired": "Enter your name",
+      "invalidCredentials": "Email or password is incorrect",
+      "emailNotConfirmed": "Please confirm your email first",
+      "userExists": "An account with this email already exists",
+      "network": "No connection. Check your internet and try again."
+    }
+  },
+  "tabs": {
+    "home": "Home",
+    "settings": "Settings"
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "greetingNoName": "Hello",
+    "customer": {
+      "title": "Your homes and cars",
+      "body": "Soon you'll add your assets here and Wiqaya will build their maintenance schedule automatically."
+    },
+    "technician": {
+      "title": "Your jobs",
+      "body": "Jobs assigned to you will appear here."
+    },
+    "admin": {
+      "title": "Admin",
+      "body": "Manage services, prices and technicians from here."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "profile": "Profile",
+    "editProfile": "Edit profile",
+    "role": "Account type",
+    "account": "Account"
+  },
+  "profile": {
+    "title": "Edit profile",
+    "fullName": "Full name",
+    "phone": "Phone",
+    "city": "City",
+    "phonePlaceholder": "07XX XXX XXXX",
+    "cityPlaceholder": "e.g. Baghdad"
+  },
+  "roles": {
+    "customer": "Customer",
+    "technician": "Technician",
+    "admin": "Admin"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  }
+}
