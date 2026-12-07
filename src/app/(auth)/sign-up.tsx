@@ -6,9 +6,12 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { AuthHeader } from '@/components/auth-header';
 import { Button } from '@/components/button';
+import { GoogleButton } from '@/components/google-button';
+import { OrDivider } from '@/components/or-divider';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { authErrorMessage } from '@/features/auth/errors';
+import { useGoogleSignIn } from '@/features/auth/use-google-sign-in';
 import { isValidEmail, isValidPassword } from '@/features/auth/validation';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
@@ -27,6 +30,7 @@ export default function SignUpScreen() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const google = useGoogleSignIn(() => setFormError(null));
 
   const validate = (): boolean => {
     const next: FieldErrors = {};
@@ -92,9 +96,21 @@ export default function SignUpScreen() {
         onSubmitEditing={onSubmit}
       />
 
-      {formError ? <AppText color="danger">{formError}</AppText> : null}
+      <Button
+        title={t('auth.signUp')}
+        onPress={onSubmit}
+        loading={submitting}
+        disabled={google.loading}
+      />
 
-      <Button title={t('auth.signUp')} onPress={onSubmit} loading={submitting} />
+      <OrDivider />
+      <GoogleButton onPress={google.start} loading={google.loading} disabled={submitting} />
+
+      {formError || google.error ? (
+        <AppText color="danger" style={styles.center}>
+          {formError ?? google.error}
+        </AppText>
+      ) : null}
 
       <View style={styles.footer}>
         <AppText color="textMuted">{t('auth.haveAccount')}</AppText>
@@ -109,6 +125,7 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
+  center: { textAlign: 'center' },
   footer: {
     flexDirection: 'row',
     gap: spacing.sm,

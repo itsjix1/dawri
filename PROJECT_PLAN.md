@@ -73,6 +73,7 @@ One row per user. It is created automatically by a trigger on `auth.users`.
 | `role`               | `user_role`    | default `customer`; only admins can change |
 | `preferred_language` | `app_language` | default `ar`                              |
 | `reminder_days_before` | int          | default 7 (Phase 3)                       |
+| `avatar_url`         | text           | Google picture, set by trigger (https only) |
 | `updated_at`         | timestamptz    | auto-updated by trigger                   |
 
 #### `assets` — Phase 2
@@ -316,6 +317,8 @@ supabase/migrations/       # SQL, applied in filename order
   switch that also works in Expo Go** (root `direction` style + Expo Router `LocaleProvider`)
 - Supabase client with persisted session (expo-sqlite `localStorage`)
 - Email/password sign-up, sign-in, sign-out; auth-guarded navigation
+- Continue with Google (Supabase OAuth + PKCE in an in-app browser); setup steps in
+  [docs/google-sign-in-setup.md](docs/google-sign-in-setup.md)
 - `profiles` table + auto-create trigger + role + RLS (migration `0001`)
 - Settings: language switch, profile (name, phone, city), shows role, sign out
 - Home tab adapts its welcome text to the role

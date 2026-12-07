@@ -29,7 +29,9 @@
       "emailNotConfirmed": "Please confirm your email first",
       "userExists": "An account with this email already exists",
       "network": "No connection. Check your internet and try again."
-    }
+    },
+    "or": "or",
+    "continueWithGoogle": "Continue with Google"
   },
   "tabs": {
     "home": "Home",

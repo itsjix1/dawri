@@ -8,6 +8,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import { signInWithGoogle as signInWithGoogleApi } from '@/features/auth/api';
 import { fetchProfile, updateProfile as updateProfileApi } from '@/features/profile/api';
 import type { Profile, ProfileUpdate } from '@/features/profile/types';
 import type { Language } from '@/i18n';
@@ -22,6 +23,8 @@ type AuthContextValue = {
   /** true until we know whether a saved session exists */
   initializing: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Opens Google sign-in. Resolves false if the user closed the browser. */
+  signInWithGoogle: () => Promise<boolean>;
   /** Returns true when the user must confirm their email before signing in. */
   signUp: (input: SignUpInput) => Promise<{ needsConfirmation: boolean }>;
   signOut: () => Promise<void>;
@@ -108,6 +111,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         profile,
         initializing,
         signIn,
+        signInWithGoogle: signInWithGoogleApi,
         signUp,
         signOut,
         updateProfile,

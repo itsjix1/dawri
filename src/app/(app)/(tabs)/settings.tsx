@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { IconButton } from '@/components/icon-button';
@@ -38,6 +39,7 @@ export default function SettingsScreen() {
       </AppText>
       <Card>
         <View style={styles.nameRow}>
+          <Avatar name={profile?.full_name ?? ''} url={profile?.avatar_url} />
           <View style={styles.flex}>
             <AppText variant="heading">{profile?.full_name || '—'}</AppText>
             <AppText color="textMuted">{session?.user.email}</AppText>

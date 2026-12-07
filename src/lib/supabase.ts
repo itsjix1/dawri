@@ -20,6 +20,9 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false, // there is no browser URL on a phone
+    // PKCE: Google sign-in returns a one-time `code` (not tokens) in the redirect URL,
+    // which only this device can exchange, because it holds the secret "code verifier".
+    flowType: 'pkce',
   },
 });
 

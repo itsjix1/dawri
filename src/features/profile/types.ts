@@ -2,7 +2,7 @@ import type { Language } from '@/i18n';
 
 export type UserRole = 'customer' | 'technician' | 'admin';
 
-/** Mirrors the `public.profiles` table (supabase/migrations/0001_profiles.sql). */
+/** Mirrors the `public.profiles` table (supabase/migrations/*_profiles*.sql). */
 export type Profile = {
   id: string;
   full_name: string;
@@ -11,6 +11,8 @@ export type Profile = {
   role: UserRole;
   preferred_language: Language;
   reminder_days_before: number;
+  /** Google profile picture (set automatically on Google sign-up). */
+  avatar_url: string | null;
   created_at: string;
   updated_at: string;
 };
