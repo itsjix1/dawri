@@ -57,7 +57,8 @@
     "profile": "الملف الشخصي",
     "editProfile": "تعديل الملف الشخصي",
     "role": "نوع الحساب",
-    "account": "الحساب"
+    "account": "الحساب",
+    "appearance": "المظهر"
   },
   "profile": {
     "title": "تعديل الملف الشخصي",
@@ -75,5 +76,9 @@
   "languages": {
     "ar": "العربية",
     "en": "English"
+  },
+  "themes": {
+    "dark": "داكن",
+    "light": "فاتح"
   }
 }

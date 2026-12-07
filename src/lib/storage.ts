@@ -17,4 +17,5 @@ export const storage = {
 
 export const StorageKeys = {
   language: 'dawri.language',
+  theme: 'dawri.theme',
 } as const;

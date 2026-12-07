@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { LanguageProvider } from '@/providers/language-provider';
+import { ThemeModeProvider } from '@/providers/theme-provider';
 import { useTheme } from '@/theme';
 
 // Keep the splash screen up until we know if the user is logged in.
@@ -15,11 +16,13 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </LanguageProvider>
+    <ThemeModeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </LanguageProvider>
+    </ThemeModeProvider>
   );
 }
 
@@ -41,7 +44,8 @@ function RootNavigator() {
       ...base.colors,
       primary: colors.primary,
       background: colors.background,
-      card: colors.surface,
+      // Headers blend into the screen; the tab bar sets its own colour.
+      card: colors.background,
       text: colors.text,
       border: colors.border,
     },

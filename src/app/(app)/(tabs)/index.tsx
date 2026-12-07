@@ -3,17 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
 import type { UserRole } from '@/features/profile/types';
 import { useAuth } from '@/providers/auth-provider';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 const ROLE_ICON: Record<UserRole, keyof typeof Ionicons.glyphMap> = {
-  customer: 'shield-checkmark-outline',
-  technician: 'construct-outline',
-  admin: 'briefcase-outline',
+  customer: 'shield-checkmark',
+  technician: 'construct',
+  admin: 'briefcase',
 };
 
 export default function HomeScreen() {
@@ -34,28 +35,36 @@ export default function HomeScreen() {
   return (
     <Screen edges={[]}>
       <View style={styles.header}>
-        <AppText variant="title">
+        <AppText variant="display">
           {name ? t('home.greeting', { name }) : t('home.greetingNoName')}
         </AppText>
         <RoleBadge role={profile.role} />
       </View>
 
       {/* Each role gets its own home content; real features arrive in later phases. */}
-      <Card>
-        <View style={styles.cardTitle}>
-          <Ionicons name={ROLE_ICON[profile.role]} size={24} color={colors.primary} />
-          <AppText variant="heading">{t(`home.${profile.role}.title`)}</AppText>
+      <Card variant="highlight">
+        <View style={[styles.iconCircle, { backgroundColor: colors.onPrimary }]}>
+          <Ionicons name={ROLE_ICON[profile.role]} size={26} color={colors.primary} />
         </View>
-        <AppText color="textMuted">{t(`home.${profile.role}.body`)}</AppText>
-        <AppText variant="caption" color="warning">
-          {t('common.comingSoon')}
+        <AppText variant="heading" color="onPrimary">
+          {t(`home.${profile.role}.title`)}
         </AppText>
+        <AppText color="onPrimary">{t(`home.${profile.role}.body`)}</AppText>
       </Card>
+
+      <Badge label={t('common.comingSoon')} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm },
-  cardTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  header: { gap: spacing.sm, marginBottom: spacing.sm },
+  iconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
 });

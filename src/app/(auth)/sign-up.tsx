@@ -99,7 +99,7 @@ export default function SignUpScreen() {
       <View style={styles.footer}>
         <AppText color="textMuted">{t('auth.haveAccount')}</AppText>
         <Link href="/sign-in" replace>
-          <AppText variant="label" color="primary">
+          <AppText variant="label" color="accentText">
             {t('auth.signIn')}
           </AppText>
         </Link>

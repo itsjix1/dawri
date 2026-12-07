@@ -1,34 +1,87 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/theme';
+import { radius, shadow, spacing, useTheme } from '@/theme';
+
+type IconName = keyof typeof Ionicons.glyphMap;
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, spacing.sm);
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.primary,
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
+        headerTintColor: colors.text,
+        headerTitleStyle: { fontWeight: '800', fontSize: 22 },
+        sceneStyle: { backgroundColor: colors.background },
+        tabBarActiveTintColor: colors.accentText,
         tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: styles.label,
+        tabBarStyle: [
+          styles.bar,
+          { backgroundColor: colors.surface, height: 64 + bottomPad, paddingBottom: bottomPad },
+          shadow(colors),
+        ],
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: t('tabs.home'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" color={String(color)} size={size} />,
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} active="home" inactive="home-outline" />
+          ),
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: t('tabs.settings'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" color={String(color)} size={size} />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} active="settings" inactive="settings-outline" />
           ),
         }}
       />
     </Tabs>
   );
 }
+
+type TabIconProps = { focused: boolean; active: IconName; inactive: IconName };
+
+/** The active tab's icon sits in a sand pill; inactive icons are plain outlines. */
+function TabIcon({ focused, active, inactive }: TabIconProps) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.iconPill, focused && { backgroundColor: colors.primary }]}>
+      <Ionicons
+        name={focused ? active : inactive}
+        size={22}
+        color={focused ? colors.onPrimary : colors.textMuted}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    borderTopWidth: 0,
+    borderTopStartRadius: radius.xl,
+    borderTopEndRadius: radius.xl,
+    paddingTop: spacing.sm,
+  },
+  iconPill: {
+    width: 56,
+    height: 32,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { fontSize: 12, fontWeight: '700', marginTop: spacing.xs },
+});

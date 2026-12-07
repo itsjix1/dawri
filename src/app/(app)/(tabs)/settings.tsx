@@ -1,24 +1,24 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { IconButton } from '@/components/icon-button';
 import { LanguageToggle } from '@/components/language-toggle';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
+import { SegmentedControl } from '@/components/segmented-control';
 import { useAuth } from '@/providers/auth-provider';
-import { useLanguage } from '@/providers/language-provider';
-import { spacing, useTheme } from '@/theme';
+import { THEME_MODES, useThemeMode } from '@/providers/theme-provider';
+import { spacing } from '@/theme';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { session, profile, updateProfile, signOut } = useAuth();
-  const { isRTL } = useLanguage();
-  const { colors } = useTheme();
+  const { mode, setMode } = useThemeMode();
   const [signingOut, setSigningOut] = useState(false);
 
   const onSignOut = async () => {
@@ -34,6 +34,32 @@ export default function SettingsScreen() {
   return (
     <Screen edges={[]}>
       <AppText variant="label" color="textMuted">
+        {t('settings.profile')}
+      </AppText>
+      <Card>
+        <View style={styles.nameRow}>
+          <View style={styles.flex}>
+            <AppText variant="heading">{profile?.full_name || '—'}</AppText>
+            <AppText color="textMuted">{session?.user.email}</AppText>
+          </View>
+          <IconButton
+            icon="pencil"
+            variant="primary"
+            accessibilityLabel={t('settings.editProfile')}
+            onPress={() => router.push('/edit-profile')}
+          />
+        </View>
+        {profile?.phone ? <AppText color="textMuted">{profile.phone}</AppText> : null}
+        {profile?.city ? <AppText color="textMuted">{profile.city}</AppText> : null}
+        <View style={styles.roleRow}>
+          <AppText variant="caption" color="textMuted">
+            {t('settings.role')}
+          </AppText>
+          {profile ? <RoleBadge role={profile.role} /> : null}
+        </View>
+      </Card>
+
+      <AppText variant="label" color="textMuted" style={styles.section}>
         {t('settings.language')}
       </AppText>
       <LanguageToggle
@@ -46,35 +72,13 @@ export default function SettingsScreen() {
       />
 
       <AppText variant="label" color="textMuted" style={styles.section}>
-        {t('settings.profile')}
+        {t('settings.appearance')}
       </AppText>
-      <Card>
-        <AppText variant="heading">{profile?.full_name || '—'}</AppText>
-        <AppText color="textMuted">{session?.user.email}</AppText>
-        {profile?.phone ? <AppText color="textMuted">{profile.phone}</AppText> : null}
-        {profile?.city ? <AppText color="textMuted">{profile.city}</AppText> : null}
-        <View style={styles.roleRow}>
-          <AppText variant="caption" color="textMuted">
-            {t('settings.role')}
-          </AppText>
-          {profile ? <RoleBadge role={profile.role} /> : null}
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/edit-profile')}
-          style={[styles.link, { borderTopColor: colors.border }]}>
-          <AppText variant="label" color="primary">
-            {t('settings.editProfile')}
-          </AppText>
-          {/* Chevron points "forward": right in English, left in Arabic. */}
-          <Ionicons
-            name={isRTL ? 'chevron-back' : 'chevron-forward'}
-            size={18}
-            color={colors.primary}
-          />
-        </Pressable>
-      </Card>
+      <SegmentedControl
+        options={THEME_MODES.map((m) => ({ value: m, label: t(`themes.${m}`) }))}
+        value={mode}
+        onChange={setMode}
+      />
 
       <View style={styles.spacer} />
       <Button
@@ -88,15 +92,9 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1, gap: spacing.xs },
   section: { marginTop: spacing.sm },
-  roleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  link: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  spacer: { flex: 1 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  roleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
+  spacer: { flex: 1, minHeight: spacing.lg },
 });

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { radius, spacing, typography, useTheme } from '@/theme';
@@ -9,28 +10,40 @@ export type TextFieldProps = TextInputProps & {
   error?: string | null;
 };
 
-/** Labeled text input with an optional error message underneath. */
-export function TextField({ label, error, style, ...rest }: TextFieldProps) {
+/** Labeled, rounded text input with an optional error message underneath. */
+export function TextField({ label, error, style, onFocus, onBlur, ...rest }: TextFieldProps) {
   const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
+
+  const borderColor = error ? colors.danger : focused ? colors.primary : 'transparent';
+
   return (
     <View style={styles.container}>
-      <AppText variant="label">{label}</AppText>
+      <AppText variant="label" color="textMuted" style={styles.label}>
+        {label}
+      </AppText>
       <TextInput
         placeholderTextColor={colors.textMuted}
+        selectionColor={colors.primary}
+        cursorColor={colors.primary}
         style={[
           styles.input,
-          {
-            color: colors.text,
-            backgroundColor: colors.surface,
-            borderColor: error ? colors.danger : colors.border,
-          },
+          { color: colors.text, backgroundColor: colors.surface, borderColor },
           style,
         ]}
         accessibilityLabel={label}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         {...rest}
       />
       {error ? (
-        <AppText variant="caption" color="danger">
+        <AppText variant="caption" color="danger" style={styles.label}>
           {error}
         </AppText>
       ) : null}
@@ -39,12 +52,13 @@ export function TextField({ label, error, style, ...rest }: TextFieldProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.xs },
+  container: { gap: spacing.sm },
+  label: { paddingHorizontal: spacing.xs },
   input: {
     ...typography.body,
-    minHeight: 50,
-    borderWidth: 1,
+    minHeight: 56,
+    borderWidth: 1.5,
     borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
 });

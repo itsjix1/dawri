@@ -57,7 +57,8 @@
     "profile": "Profile",
     "editProfile": "Edit profile",
     "role": "Account type",
-    "account": "Account"
+    "account": "Account",
+    "appearance": "Appearance"
   },
   "profile": {
     "title": "Edit profile",
@@ -75,5 +76,9 @@
   "languages": {
     "ar": "العربية",
     "en": "English"
+  },
+  "themes": {
+    "dark": "Dark",
+    "light": "Light"
   }
 }

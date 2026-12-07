@@ -12,13 +12,11 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
 };
 
-/** A row of buttons where exactly one is selected (e.g. العربية | English). */
+/** A pill-shaped row of buttons where exactly one is selected (e.g. العربية | English). */
 export function SegmentedControl<T extends string>({ options, value, onChange }: Props<T>) {
   const { colors } = useTheme();
   return (
-    <View
-      accessibilityRole="radiogroup"
-      style={[styles.row, { backgroundColor: colors.surfaceMuted }]}>
+    <View accessibilityRole="radiogroup" style={[styles.row, { backgroundColor: colors.surface }]}>
       {options.map((opt) => {
         const selected = opt.value === value;
         return (
@@ -30,7 +28,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
             style={[styles.item, selected && { backgroundColor: colors.primary }]}>
             <AppText
               variant="label"
-              color={selected ? 'primaryText' : 'text'}
+              color={selected ? 'onPrimary' : 'textMuted'}
               style={styles.center}>
               {opt.label}
             </AppText>
@@ -42,7 +40,13 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', borderRadius: radius.md, padding: spacing.xs, gap: spacing.xs },
-  item: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: 'center' },
+  row: { flexDirection: 'row', borderRadius: radius.pill, padding: spacing.xs, gap: spacing.xs },
+  item: {
+    flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    alignItems: 'center',
+  },
   center: { textAlign: 'center' },
 });

@@ -310,6 +310,8 @@ supabase/migrations/       # SQL, applied in filename order
 ### Phase 1: Foundation ✅ (current)
 - Expo + TypeScript + Expo Router project; remove the template demo screens
 - Theme: brand colours, light/dark, spacing, typography, reusable components
+  (restyled before Phase 2: deep indigo `#312C51`, cards `#48426D`, sand `#F0C38E`,
+  coral `#F1AA9B`; soft rounded cards, pill buttons, dark by default)
 - i18n: Arabic + English, device language detection, saved choice, **instant RTL
   switch that also works in Expo Go** (root `direction` style + Expo Router `LocaleProvider`)
 - Supabase client with persisted session (expo-sqlite `localStorage`)
