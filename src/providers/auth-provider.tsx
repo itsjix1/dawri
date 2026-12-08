@@ -9,17 +9,25 @@ import {
 } from 'react';
 
 import { signInWithGoogle as signInWithGoogleApi } from '@/features/auth/api';
-import { fetchProfile, updateProfile as updateProfileApi } from '@/features/profile/api';
+import { loadOwnProfile, updateProfile as updateProfileApi } from '@/features/profile/api';
 import type { Profile, ProfileUpdate } from '@/features/profile/types';
 import type { Language } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 type SignUpInput = { email: string; password: string; fullName: string; language: Language };
 
+/** loading = still fetching · ready = `profile` is set · error = see `profileError` */
+export type ProfileStatus = 'loading' | 'ready' | 'error';
+
 type AuthContextValue = {
   /** null = logged out */
   session: Session | null;
   profile: Profile | null;
+  profileStatus: ProfileStatus;
+  /** The last error from loading the profile (only when profileStatus is 'error'). */
+  profileError: unknown;
+  /** Try loading the profile again after an error. */
+  retryProfile: () => void;
   /** true until we know whether a saved session exists */
   initializing: boolean;
   signIn: (email: string, password: string) => Promise<void>;
@@ -57,17 +65,37 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // Load the profile (name, role, …) whenever the logged-in user changes.
+  // Every retry bumps `attempt`, which re-runs the loading effect below.
+  const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState<{ userId: string; attempt: number; error: unknown } | null>(
+    null,
+  );
+  // An error only counts for the current user and the current attempt, so a retry
+  // immediately goes back to "loading".
+  const profileError =
+    failure && failure.userId === userId && failure.attempt === attempt ? failure.error : null;
+  const profileStatus: ProfileStatus = profile ? 'ready' : profileError ? 'error' : 'loading';
+
+  // Load the profile (name, role, …) whenever the logged-in user changes or on retry.
+  // Before this fix an error was only logged, so the Home spinner never stopped.
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    fetchProfile(userId)
-      .then((p) => !cancelled && setProfile(p))
-      .catch((e) => console.warn('Could not load profile', e));
+    loadOwnProfile()
+      .then((p) => {
+        if (!cancelled) setProfile(p);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        console.warn('Could not load profile', e);
+        setFailure({ userId, attempt, error: e });
+      });
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, attempt]);
+
+  const retryProfile = useCallback(() => setAttempt((a) => a + 1), []);
 
   const signIn = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -93,7 +121,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const refreshProfile = useCallback(async () => {
     if (!userId) return;
-    setProfile(await fetchProfile(userId));
+    setProfile(await loadOwnProfile());
   }, [userId]);
 
   const updateProfile = useCallback(
@@ -109,6 +137,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       value={{
         session,
         profile,
+        profileStatus,
+        profileError,
+        retryProfile,
         initializing,
         signIn,
         signInWithGoogle: signInWithGoogleApi,

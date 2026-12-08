@@ -7,7 +7,8 @@
     "loading": "جارِ التحميل…",
     "error": "حدث خطأ ما",
     "saved": "تم الحفظ",
-    "comingSoon": "قادم في مرحلة لاحقة"
+    "comingSoon": "قادم في مرحلة لاحقة",
+    "retry": "إعادة المحاولة"
   },
   "auth": {
     "signIn": "تسجيل الدخول",
@@ -68,7 +69,12 @@
     "phone": "رقم الهاتف",
     "city": "المدينة",
     "phonePlaceholder": "07XX XXX XXXX",
-    "cityPlaceholder": "مثال: بغداد"
+    "cityPlaceholder": "مثال: بغداد",
+    "loadError": {
+      "title": "تعذّر تحميل ملفك الشخصي",
+      "network": "تحقق من اتصالك بالإنترنت وحاول مجدداً.",
+      "generic": "حدث خطأ من جهتنا. حاول مجدداً بعد قليل."
+    }
   },
   "roles": {
     "customer": "عميل",

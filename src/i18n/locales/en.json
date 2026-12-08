@@ -7,7 +7,8 @@
     "loading": "Loading…",
     "error": "Something went wrong",
     "saved": "Saved",
-    "comingSoon": "Coming in a later phase"
+    "comingSoon": "Coming in a later phase",
+    "retry": "Retry"
   },
   "auth": {
     "signIn": "Sign in",
@@ -68,7 +69,12 @@
     "phone": "Phone",
     "city": "City",
     "phonePlaceholder": "07XX XXX XXXX",
-    "cityPlaceholder": "e.g. Baghdad"
+    "cityPlaceholder": "e.g. Baghdad",
+    "loadError": {
+      "title": "Couldn't load your profile",
+      "network": "Check your internet connection and try again.",
+      "generic": "Something went wrong on our side. Please try again in a moment."
+    }
   },
   "roles": {
     "customer": "Customer",
