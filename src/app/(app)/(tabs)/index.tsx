@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -59,6 +59,8 @@ export default function HomeScreen() {
       </Screen>
     );
   }
+
+  if (profile.role === 'technician') return <Redirect href="/jobs" />;
 
   const name = profile.full_name.split(' ')[0];
 

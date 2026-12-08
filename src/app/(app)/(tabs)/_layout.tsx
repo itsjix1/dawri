@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
+import { useAuth } from '@/providers/auth-provider';
 import { radius, shadow, spacing, useTheme } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -13,6 +14,9 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // Technicians get "Jobs" instead of the customer tabs (href: null hides a tab).
+  const isTechnician = useAuth().profile?.role === 'technician';
+  const customerOnly = isTechnician ? null : undefined;
   const bottomPad = Math.max(insets.bottom, spacing.sm);
 
   return (
@@ -35,6 +39,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          href: customerOnly,
           title: t('tabs.home'),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} active="home" inactive="home-outline" />
@@ -44,6 +49,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="assets"
         options={{
+          href: customerOnly,
           title: t('tabs.assets'),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} active="layers" inactive="layers-outline" />
@@ -63,9 +69,20 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="bookings"
         options={{
+          href: customerOnly,
           title: t('tabs.bookings'),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} active="construct" inactive="construct-outline" />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="jobs"
+        options={{
+          href: isTechnician ? undefined : null,
+          title: t('tabs.jobs'),
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} active="briefcase" inactive="briefcase-outline" />
           ),
         }}
       />

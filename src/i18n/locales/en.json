@@ -559,6 +559,17 @@
       "title": "Finish this job?",
       "message": "The customer's task is marked done and {{price}} is recorded in their history.",
       "confirm": "Finish job"
+    },
+    "empty": {
+      "title": "No jobs yet",
+      "message": "New jobs in your areas appear here automatically."
+    },
+    "sections": {
+      "incoming": "New jobs",
+      "incomingEmpty": "No new jobs right now.",
+      "upcoming": "Upcoming",
+      "upcomingEmpty": "Nothing scheduled.",
+      "finished": "Recent"
     }
   }
 }
