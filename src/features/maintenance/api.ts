@@ -1,11 +1,10 @@
-import { raiseOdometer } from '@/features/assets/api';
 import type { Asset } from '@/features/assets/types';
+import { emitDataChanged } from '@/lib/data-events';
 import { run } from '@/lib/request';
 import { supabase } from '@/lib/supabase';
 
-import { todayISO, type ISODate } from './dates';
+import { todayISO } from './dates';
 import { applicableTemplates, planTaskSync } from './generate';
-import { nextDueAfterCompletion } from './schedule';
 import type { AssetType, MaintenanceTask, MaintenanceTemplate } from './types';
 
 /** A task together with what's needed to show it and calculate its status. */
@@ -67,35 +66,7 @@ export async function getTask(id: string): Promise<TaskWithContext> {
   return toTask(row);
 }
 
-/**
- * Marks a task done on `date` (and at `km` for cars): stores it as the last
- * completion and moves the next due date/km forward. A higher km reading also
- * updates the car's odometer.
- */
-export async function completeTask(
-  task: TaskWithContext,
-  done: { date: ISODate; km: number | null },
-): Promise<void> {
-  const currentKm = task.asset.car_details?.odometer_km ?? null;
-  const odometerKm = currentKm === null ? null : Math.max(currentKm, done.km ?? 0);
-  const next = nextDueAfterCompletion(task.template, done, { today: todayISO(), odometerKm });
-
-  await run(
-    supabase
-      .from('maintenance_tasks')
-      .update({
-        last_done_date: done.date,
-        last_done_km: done.km,
-        next_due_date: next.dueDate,
-        next_due_km: next.dueKm,
-      })
-      .eq('id', task.id),
-  );
-
-  if (currentKm !== null && done.km !== null) {
-    await raiseOdometer(task.asset.id, currentKm, done.km);
-  }
-}
+/* "Mark as done" lives in src/features/history/api.ts (addLog): it also saves a history record. */
 
 /**
  * After an asset is edited: add tasks for templates that now apply (e.g. an RO
@@ -119,4 +90,5 @@ export async function syncTasksForAsset(asset: Asset): Promise<void> {
   if (plan.toDeleteIds.length > 0) {
     await run(supabase.from('maintenance_tasks').delete().in('id', plan.toDeleteIds));
   }
+  emitDataChanged();
 }

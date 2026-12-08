@@ -137,15 +137,8 @@
     "markDone": {
       "button": "Mark as done",
       "title": "Mark as done",
-      "when": "When did you do it?",
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "pickDate": "Pick a date",
-      "km": "Odometer at the time (km)",
-      "kmOptional": "Odometer at the time (km, optional)",
-      "kmInvalid": "Enter the odometer reading in km (numbers only)",
       "save": "Save",
-      "success": "Marked as done. The next due date has been updated."
+      "success": "Saved to history. The next due date has been updated."
     }
   },
   "assets": {
@@ -302,6 +295,38 @@
       "title": "Your account is ready",
       "message": "Your assets and tasks are backed up. Sign in with the same account on any phone to see them.",
       "button": "Done"
+    }
+  },
+  "dateField": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "pick": "Pick a date"
+  },
+  "history": {
+    "form": {
+      "title": "What was done?",
+      "titlePlaceholder": "e.g. Replaced the tyres",
+      "date": "When?",
+      "km": "Odometer at the time (km)",
+      "kmOptional": "Odometer at the time (km, optional)",
+      "cost": "Cost (IQD, optional)",
+      "costPlaceholder": "e.g. 35000",
+      "performedBy": "Done by",
+      "notes": "Notes (optional)",
+      "notesPlaceholder": "Parts, workshop name, anything to remember"
+    },
+    "by": {
+      "self": "Myself",
+      "technician": "Technician",
+      "workshop": "Workshop"
+    },
+    "errors": {
+      "titleRequired": "Write what was done",
+      "titleTooLong": "Keep it under 120 characters",
+      "dateFuture": "The date can't be in the future",
+      "kmInvalid": "Enter the odometer reading in km (numbers only)",
+      "costInvalid": "Enter the cost in IQD (numbers only)",
+      "notesTooLong": "Keep notes under 1000 characters"
     }
   }
 }

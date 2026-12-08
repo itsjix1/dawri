@@ -1,4 +1,5 @@
 import type { TaskDraft } from '@/features/maintenance/types';
+import { emitDataChanged } from '@/lib/data-events';
 import { run } from '@/lib/request';
 import { supabase } from '@/lib/supabase';
 
@@ -34,7 +35,7 @@ export async function getAsset(id: string): Promise<Asset> {
 
 /** Creates the asset, its details and its first tasks in one database transaction. */
 export async function createAsset(input: AssetInput, tasks: TaskDraft[]): Promise<string> {
-  return run<string>(
+  const id = await run<string>(
     supabase.rpc('create_asset', {
       p_type: input.type,
       p_name: input.name.trim(),
@@ -42,6 +43,8 @@ export async function createAsset(input: AssetInput, tasks: TaskDraft[]): Promis
       p_tasks: tasks,
     }),
   );
+  emitDataChanged();
+  return id;
 }
 
 /** Saves the name and details. (Task changes are handled by syncTasksForAsset.) */
@@ -63,11 +66,13 @@ export async function updateAsset(asset: Asset, input: AssetInput): Promise<void
         .eq('asset_id', asset.id),
     );
   }
+  emitDataChanged();
 }
 
 /** Deleting an asset also deletes its details and tasks (database cascade). */
 export async function deleteAsset(id: string): Promise<void> {
   await run(supabase.from('assets').delete().eq('id', id));
+  emitDataChanged();
 }
 
 /** Records a newer odometer reading (never goes backwards). */
@@ -79,4 +84,5 @@ export async function raiseOdometer(assetId: string, currentKm: number, newKm: n
       .update({ odometer_km: newKm, odometer_updated_at: new Date().toISOString() })
       .eq('asset_id', assetId),
   );
+  emitDataChanged();
 }
