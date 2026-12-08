@@ -19,6 +19,7 @@ import { hasPendingPassword } from '@/features/auth/api';
 import { confirmGuestSignOut } from '@/features/auth/guest-alerts';
 import { useAuth } from '@/providers/auth-provider';
 import { useFeedback } from '@/providers/feedback-provider';
+import { useReminders } from '@/providers/reminders-provider';
 import { THEME_MODES, useThemeMode } from '@/providers/theme-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -28,6 +29,20 @@ export default function SettingsScreen() {
   const { colors } = useTheme();
   const { mode, setMode } = useThemeMode();
   const feedback = useFeedback();
+  const reminders = useReminders();
+  const [testing, setTesting] = useState(false);
+  const remindersOn = reminders.enabled && reminders.permission?.state === 'granted';
+
+  const onTest = async () => {
+    setTesting(true);
+    try {
+      if (await reminders.sendTest()) Alert.alert(t('reminders.test.sentTitle'), t('reminders.test.sentMessage'));
+    } catch (e) {
+      Alert.alert(t('common.error'), (e as Error).message);
+    } finally {
+      setTesting(false);
+    }
+  };
   const [signingOut, setSigningOut] = useState(false);
 
   const onSignOut = async () => {
@@ -140,6 +155,21 @@ export default function SettingsScreen() {
         value={mode}
         onChange={setMode}
       />
+
+      <AppText variant="label" color="textMuted" style={styles.section}>
+        {t('reminders.settingsTitle')}
+      </AppText>
+      <SwitchRow
+        label={t('reminders.toggle')}
+        hint={
+          reminders.permission?.state === 'denied'
+            ? t('reminders.toggleBlocked')
+            : t('reminders.toggleHint')
+        }
+        value={remindersOn}
+        onChange={(on) => void reminders.setEnabled(on)}
+      />
+      <Button title={t('reminders.test.button')} variant="ghost" onPress={onTest} loading={testing} />
 
       <AppText variant="label" color="textMuted" style={styles.section}>
         {t('settings.feedback')}

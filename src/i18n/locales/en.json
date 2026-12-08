@@ -372,5 +372,42 @@
     "mileageTasks": "Mileage tasks",
     "notACar": "Only for cars",
     "notACarMessage": "This screen updates a car's odometer."
+  },
+  "reminders": {
+    "channelName": "Maintenance reminders",
+    "settingsTitle": "Reminders",
+    "toggle": "Maintenance reminders",
+    "toggleHint": "At 10 am (Baghdad time) a few days before a task is due, on the due day, and monthly to update your car's odometer.",
+    "toggleBlocked": "Notifications are blocked for Dawri in your phone's settings.",
+    "ask": {
+      "title": "Get reminders?",
+      "message": "Dawri can remind you a few days before each task is due, so nothing is forgotten. No ads, no spam: only your maintenance.",
+      "notNow": "Not now",
+      "turnOn": "Turn on"
+    },
+    "blocked": {
+      "title": "Notifications are off",
+      "message": "Allow notifications for Dawri in your phone's settings to get reminders.",
+      "openSettings": "Open settings"
+    },
+    "test": {
+      "button": "Send test notification",
+      "title": "Dawri reminder",
+      "body": "This is how your maintenance reminders will look.",
+      "sentTitle": "On its way",
+      "sentMessage": "The test notification arrives in about 5 seconds. You can leave the app to see it."
+    },
+    "lead": {
+      "title": "{{task}} is due soon",
+      "body": "{{asset}}: due on {{date}}. Tap to see what to do."
+    },
+    "due": {
+      "title": "{{task}} is due today",
+      "body": "{{asset}}: tap to mark it done or see the details."
+    },
+    "odometer": {
+      "title": "Update your odometer",
+      "body": "How many km is {{asset}} on now? It keeps your oil and filter reminders accurate."
+    }
   }
 }

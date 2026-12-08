@@ -34,6 +34,7 @@ import type { AssetType, MaintenanceTemplate } from '@/features/maintenance/type
 import { errorDetail, friendlyError } from '@/lib/errors';
 import { useQuery } from '@/lib/use-query';
 import { useFeedback } from '@/providers/feedback-provider';
+import { useReminders } from '@/providers/reminders-provider';
 import { useLanguage } from '@/providers/language-provider';
 import { radius, shadow, spacing, useTheme } from '@/theme';
 
@@ -94,6 +95,7 @@ function HistoryStep({ type, form, onBack }: { type: AssetType; form: AssetFormS
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { play } = useFeedback();
+  const { askAfterFirstAsset } = useReminders();
   const templates = useQuery(`templates:${type}`, () => listTemplates(type));
   const [answers, setAnswers] = useState<Record<string, LastDoneAnswer>>({});
   const [saving, setSaving] = useState(false);
@@ -108,6 +110,8 @@ function HistoryStep({ type, form, onBack }: { type: AssetType; form: AssetFormS
       const tasks = buildInitialTasks(applicable, answers, todayISO(), odometerKm);
       const id = await createAsset(input, tasks);
       play('created');
+      // First asset: explain reminders and ask for permission (only ever once).
+      askAfterFirstAsset();
       // Replace the add flow with the new asset, so "back" returns to the list.
       router.replace({ pathname: '/asset/[id]', params: { id } });
     } catch (e) {
