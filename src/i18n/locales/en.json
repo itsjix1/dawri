@@ -8,7 +8,9 @@
     "error": "Something went wrong",
     "saved": "Saved",
     "comingSoon": "Coming in a later phase",
-    "retry": "Retry"
+    "retry": "Retry",
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "auth": {
     "signIn": "Sign in",
@@ -71,9 +73,7 @@
     "phonePlaceholder": "07XX XXX XXXX",
     "cityPlaceholder": "e.g. Baghdad",
     "loadError": {
-      "title": "Couldn't load your profile",
-      "network": "Check your internet connection and try again.",
-      "generic": "Something went wrong on our side. Please try again in a moment."
+      "title": "Couldn't load your profile"
     }
   },
   "roles": {
@@ -88,5 +88,27 @@
   "themes": {
     "dark": "Dark",
     "light": "Light"
+  },
+  "errors": {
+    "loadTitle": "Couldn't load this",
+    "network": "Check your internet connection and try again.",
+    "generic": "Something went wrong on our side. Please try again in a moment."
+  },
+  "tasks": {
+    "status": {
+      "overdue": "Overdue",
+      "due_soon": "Due soon",
+      "upcoming": "Upcoming",
+      "done": "Done"
+    },
+    "due": {
+      "date": "Due {{date}}",
+      "dateOverdue": "Was due {{date}}",
+      "today": "Due today",
+      "or": "or",
+      "kmAt": "at {{km}} km",
+      "kmLeft": "at {{km}} km ({{left}} km left)",
+      "kmPassed": "at {{km}} km (passed)"
+    }
   }
 }

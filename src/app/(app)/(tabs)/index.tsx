@@ -8,7 +8,7 @@ import { Card } from '@/components/card';
 import { ErrorState } from '@/components/error-state';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
-import { errorDetail, profileErrorMessage } from '@/features/profile/errors';
+import { errorDetail, friendlyError } from '@/lib/errors';
 import type { UserRole } from '@/features/profile/types';
 import { useAuth } from '@/providers/auth-provider';
 import { radius, spacing, useTheme } from '@/theme';
@@ -29,7 +29,7 @@ export default function HomeScreen() {
       <Screen edges={[]}>
         <ErrorState
           title={t('profile.loadError.title')}
-          message={profileErrorMessage(profileError, t)}
+          message={friendlyError(profileError, t)}
           detail={errorDetail(profileError)}
           onRetry={retryProfile}
         />
