@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/empty-state';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { listAllServices } from '@/features/admin/api';
-import { AdminRow } from '@/features/admin/admin-row';
+import { ListRow } from '@/components/list-row';
 import { serviceTitle } from '@/features/bookings/display';
 import { formatIQD } from '@/features/history/display';
 import { useQuery } from '@/lib/use-query';
@@ -37,7 +37,7 @@ export default function AdminServicesScreen() {
                     {t(`assets.type.${type}`)}
                   </AppText>,
                   ...list.map((s) => (
-                    <AdminRow
+                    <ListRow
                       key={s.id}
                       icon={type === 'car' ? 'car-sport' : 'home'}
                       title={serviceTitle(s, language)}

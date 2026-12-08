@@ -33,6 +33,10 @@ export default function AppLayout() {
         <Stack.Screen name="history/[id]" options={{ title: t('history.edit.title') }} />
         <Stack.Screen name="booking/new" options={{ title: t('bookings.new.title') }} />
         <Stack.Screen name="booking/[id]" options={{ title: t('bookings.detailTitle') }} />
+        <Stack.Screen name="account/delete" options={{ title: t('deleteAccount.title') }} />
+        <Stack.Screen name="about" options={{ title: t('about.title') }} />
+        <Stack.Screen name="legal/privacy" options={{ title: t('legal.privacy.title') }} />
+        <Stack.Screen name="legal/terms" options={{ title: t('legal.terms.title') }} />
         {/* Admin screens only exist for admins (the database checks again). */}
         <Stack.Protected guard={isAdmin}>
           <Stack.Screen name="admin/services" options={{ title: t('admin.services.title') }} />

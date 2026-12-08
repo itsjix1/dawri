@@ -2,12 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/app-text';
 import { useLanguage } from '@/providers/language-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
-/** A tappable row in the admin lists: icon, title, subtitle, badges, chevron. */
-export function AdminRow({
+import { AppText } from './app-text';
+
+/** A tappable list row (admin lists, settings links): icon, title, subtitle, badges, chevron. */
+export function ListRow({
   icon,
   title,
   subtitle,

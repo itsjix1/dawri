@@ -196,3 +196,16 @@ export async function handleAuthCallbackUrl(url: string): Promise<void> {
   // exchange (old link, other device) only means we keep the current session.
   if (error && __DEV__) console.info('[auth] Email link code not used:', error.message);
 }
+
+/**
+ * Deletes the signed-in user's account and all their data, on the server, with
+ * `delete_my_account()` (it can only ever delete the caller). Then forgets the
+ * session on this phone. The app then starts a fresh guest session.
+ */
+export async function deleteMyAccount(): Promise<void> {
+  await run(supabase.rpc('delete_my_account'));
+  storage.remove(StorageKeys.pendingPassword);
+  storage.remove(StorageKeys.remindersAsked);
+  // The account no longer exists on the server, so only clear it locally.
+  await supabase.auth.signOut({ scope: 'local' });
+}

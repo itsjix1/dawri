@@ -80,7 +80,8 @@
     "sounds": "Sounds",
     "soundsHint": "A short sound when you finish a task or add something. Follows your phone's silent mode.",
     "vibration": "Vibration",
-    "vibrationHint": "A gentle buzz at the same moments."
+    "vibrationHint": "A gentle buzz at the same moments.",
+    "aboutSection": "About"
   },
   "profile": {
     "title": "Edit profile",
@@ -771,6 +772,114 @@
       "booking": {
         "title": "A technician at a fixed price",
         "body": "Book a verified technician in a few taps. You see the price before you book, and follow the visit live."
+      }
+    }
+  },
+  "about": {
+    "title": "About Dawri",
+    "version": "Version {{version}}",
+    "body": "Dawri helps you keep your home and car in good shape: a maintenance schedule made for Iraq, reminders before things are due, a history of what you spent, and verified technicians at fixed prices.",
+    "madeIn": "Made with care in Iraq"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "message": "This screen stopped working. Your data is safe. Tap Restart to try again.",
+    "restart": "Restart"
+  },
+  "deleteAccount": {
+    "title": "Delete my account",
+    "intro": "This permanently deletes your Dawri account and everything in it, right now. It can't be undone.",
+    "introGuest": "This permanently deletes everything you added as a guest on this phone. It can't be undone.",
+    "items": {
+      "profile": "Your profile (name, phone, city) and sign-in",
+      "assets": "Your homes and cars and their maintenance schedules",
+      "history": "Your maintenance history and spending",
+      "bookings": "Your bookings and their timelines",
+      "ratings": "Ratings you gave (technicians' averages are recalculated)"
+    },
+    "note": "Reminders on this phone are cancelled. Afterwards the app starts fresh as a guest.",
+    "understand": "I understand this can't be undone",
+    "button": "Delete my account",
+    "confirmTitle": "Delete everything?",
+    "confirmMessage": "Your account and all its data will be deleted permanently.",
+    "confirmButton": "Delete"
+  },
+  "legal": {
+    "updated": "Last updated: December 2026",
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "Dawri is a small app. We collect only what it needs to work, we don't sell your data, and we don't show ads or use tracking.",
+      "sections": {
+        "collect": {
+          "title": "What we store",
+          "body": "Your name, email (if you sign up), phone and city if you add them; the homes and cars you add (for example the number of AC units or your car's mileage); your maintenance tasks, history and costs; and your bookings with the address, phone and notes you enter. If you sign in with Google, we receive your name, email and profile picture from Google."
+        },
+        "use": {
+          "title": "How we use it",
+          "body": "Only to run the app: build your maintenance schedule, show your history and spending, and handle bookings. We don't use your data for advertising and we don't build profiles about you."
+        },
+        "share": {
+          "title": "Who can see it",
+          "body": "Only you can see your homes, cars, tasks and history. When you book a technician, the technician assigned to that booking sees your name, phone, address, notes and what the job is about. Dawri's admins can see bookings to help with problems. We don't sell or give your data to anyone else."
+        },
+        "storage": {
+          "title": "Where it's stored",
+          "body": "Your data is stored with our database provider, Supabase, on servers that may be outside Iraq. It's protected by access rules in the database, so each person can only read what they're allowed to."
+        },
+        "device": {
+          "title": "On your phone",
+          "body": "Your language, theme and sound settings, and your reminders, are kept on your phone. Reminders are scheduled by your phone; we don't send them from a server."
+        },
+        "rights": {
+          "title": "Your choices",
+          "body": "You can edit your profile at any time, and delete your account in Settings → Delete my account. That removes your data from our database immediately; copies in the provider's backups disappear after a limited time."
+        },
+        "children": {
+          "title": "Children",
+          "body": "Dawri is meant for adults who look after a home or car. It isn't made for children."
+        },
+        "changes": {
+          "title": "Changes and contact",
+          "body": "If this policy changes, we'll update this page and the date above. Questions? Contact us through the email on Dawri's store page."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "intro": "By using Dawri you agree to these simple terms. Please read them.",
+      "sections": {
+        "service": {
+          "title": "What Dawri is",
+          "body": "Dawri gives you a maintenance schedule, reminders and a history for your home and car, and lets you book technicians for some services. Schedules are general guidance based on common practice, not a guarantee."
+        },
+        "accounts": {
+          "title": "Your account",
+          "body": "You can use Dawri as a guest. To book a technician you need an account. Keep your sign-in safe and give correct contact details, so technicians can reach you."
+        },
+        "bookings": {
+          "title": "Bookings",
+          "body": "A booking is a request for a visit at the day and time you chose. You can cancel it until a technician confirms. A technician or an admin may cancel or reassign it, for example if a technician isn't available; you'll see this in the booking."
+        },
+        "prices": {
+          "title": "Prices and payment",
+          "body": "Each service has a fixed price shown before you book; per-unit services are multiplied by your number of AC units. You pay the technician directly, in cash, after the job. Extra work or parts not in the description must be agreed between you and the technician before it's done."
+        },
+        "technicians": {
+          "title": "Technicians",
+          "body": "Technicians are independent. We check them before they can receive jobs, but they're responsible for their own work. Please be respectful and safe: let them know about anything they should be careful of."
+        },
+        "advice": {
+          "title": "Safety",
+          "body": "Some tasks involve gas, electricity or heights. If you're not sure, ask a professional. In an emergency (for example a gas smell), leave the area and call emergency services first."
+        },
+        "liability": {
+          "title": "Limits",
+          "body": "We work hard to keep Dawri correct and available, but we can't promise it will always be free of errors or interruptions. As far as the law allows, we aren't responsible for damage caused by a technician's work or by following the schedule."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "We may update these terms. If we make important changes, we'll show them in the app. Using Dawri after that means you accept them."
+        }
       }
     }
   }

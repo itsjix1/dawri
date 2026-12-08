@@ -6,7 +6,7 @@ import { Badge } from '@/components/badge';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { getAdminCounts } from '@/features/admin/api';
-import { AdminRow } from '@/features/admin/admin-row';
+import { ListRow } from '@/components/list-row';
 import { formatNumber } from '@/lib/format';
 import { useLiveReload } from '@/lib/use-live-reload';
 import { useQuery } from '@/lib/use-query';
@@ -33,7 +33,7 @@ export default function AdminScreen() {
       <QueryBoundary query={query}>
         {(counts) => (
           <>
-            <AdminRow
+            <ListRow
               icon="calendar"
               title={t('admin.bookings.title')}
               subtitle={t('admin.bookings.subtitle', { open: n(counts.open) })}
@@ -44,7 +44,7 @@ export default function AdminScreen() {
               }
               onPress={go('/admin/bookings')}
             />
-            <AdminRow
+            <ListRow
               icon="people"
               title={t('admin.technicians.title')}
               subtitle={t('admin.technicians.subtitle')}
@@ -55,13 +55,13 @@ export default function AdminScreen() {
               }
               onPress={go('/admin/technicians')}
             />
-            <AdminRow
+            <ListRow
               icon="pricetags"
               title={t('admin.services.title')}
               subtitle={t('admin.services.subtitle', { n: n(counts.services) })}
               onPress={go('/admin/services')}
             />
-            <AdminRow
+            <ListRow
               icon="construct"
               title={t('admin.templates.title')}
               subtitle={t('admin.templates.subtitle')}

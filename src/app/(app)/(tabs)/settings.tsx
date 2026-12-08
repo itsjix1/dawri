@@ -11,6 +11,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { IconButton } from '@/components/icon-button';
 import { LanguageToggle } from '@/components/language-toggle';
+import { ListRow } from '@/components/list-row';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -191,12 +192,25 @@ export default function SettingsScreen() {
         onChange={feedback.setVibrationOn}
       />
 
+      <AppText variant="label" color="textMuted" style={styles.section}>
+        {t('settings.aboutSection')}
+      </AppText>
+      <ListRow icon="information-circle" title={t('about.title')} onPress={() => router.push('/about')} />
+      <ListRow icon="lock-closed" title={t('legal.privacy.title')} onPress={() => router.push('/legal/privacy')} />
+      <ListRow icon="document-text" title={t('legal.terms.title')} onPress={() => router.push('/legal/terms')} />
+
       <View style={styles.spacer} />
       <Button
         title={t('auth.signOut')}
         variant="danger"
         onPress={onSignOut}
         loading={signingOut}
+      />
+      <Button
+        title={t('deleteAccount.title')}
+        variant="ghost"
+        onPress={() => router.push('/account/delete')}
+        disabled={signingOut}
       />
     </Screen>
   );

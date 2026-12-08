@@ -14,6 +14,9 @@ import { OnboardingProvider, useOnboarding } from '@/providers/onboarding-provid
 import { ThemeModeProvider } from '@/providers/theme-provider';
 import { useTheme } from '@/theme';
 
+// A crash in any screen shows a friendly "Restart" screen instead of a blank app.
+export { CrashScreen as ErrorBoundary } from '@/components/crash-screen';
+
 // Keep the splash screen up until we know who the user is (account or guest).
 SplashScreen.preventAutoHideAsync();
 

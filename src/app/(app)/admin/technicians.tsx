@@ -11,7 +11,7 @@ import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { addTechnician, listTechnicians } from '@/features/admin/api';
-import { AdminRow } from '@/features/admin/admin-row';
+import { ListRow } from '@/components/list-row';
 import { adminErrorMessage } from '@/features/admin/errors';
 import { isValidEmail } from '@/features/auth/validation';
 import { formatNumber } from '@/lib/format';
@@ -34,7 +34,7 @@ export default function AdminTechniciansScreen() {
           ) : (
             <>
               {technicians.map((tech) => (
-                <AdminRow
+                <ListRow
                   key={tech.id}
                   icon="person"
                   title={tech.full_name || t('admin.technicians.noName')}

@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/empty-state';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { listAllTemplates } from '@/features/admin/api';
-import { AdminRow } from '@/features/admin/admin-row';
+import { ListRow } from '@/components/list-row';
 import { templateRuleText } from '@/features/admin/template-text';
 import { localized } from '@/features/maintenance/display';
 import { useQuery } from '@/lib/use-query';
@@ -34,7 +34,7 @@ export default function AdminTemplatesScreen() {
                 ...templates
                   .filter((tpl) => tpl.asset_type === type)
                   .map((tpl) => (
-                    <AdminRow
+                    <ListRow
                       key={tpl.id}
                       icon={type === 'car' ? 'car-sport' : 'home'}
                       title={localized(tpl, 'title', language)}
