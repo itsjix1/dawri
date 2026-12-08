@@ -29,6 +29,8 @@ export default function AppLayout() {
         <Stack.Screen name="account/create" options={{ title: t('guest.createAccount') }} />
         <Stack.Screen name="history/new" options={{ title: t('history.add') }} />
         <Stack.Screen name="history/[id]" options={{ title: t('history.edit.title') }} />
+        <Stack.Screen name="booking/new" options={{ title: t('bookings.new.title') }} />
+        <Stack.Screen name="booking/[id]" options={{ title: t('bookings.detailTitle') }} />
       </Stack>
     </RemindersProvider>
   );

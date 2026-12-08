@@ -44,7 +44,9 @@
   "tabs": {
     "home": "Home",
     "settings": "Settings",
-    "assets": "Assets"
+    "assets": "Assets",
+    "bookings": "Bookings",
+    "jobs": "Jobs"
   },
   "home": {
     "greeting": "Hello, {{name}}",
@@ -408,6 +410,155 @@
     "odometer": {
       "title": "Update your odometer",
       "body": "How many km is {{asset}} on now? It keeps your oil and filter reminders accurate."
+    }
+  },
+  "cities": {
+    "baghdad": "Baghdad",
+    "basra": "Basra",
+    "erbil": "Erbil",
+    "mosul": "Mosul",
+    "najaf": "Najaf",
+    "karbala": "Karbala",
+    "sulaymaniyah": "Sulaymaniyah",
+    "kirkuk": "Kirkuk",
+    "hillah": "Hillah",
+    "nasiriyah": "Nasiriyah",
+    "diwaniyah": "Diwaniyah",
+    "kut": "Kut",
+    "ramadi": "Ramadi",
+    "duhok": "Duhok",
+    "amarah": "Amarah",
+    "baqubah": "Baqubah"
+  },
+  "bookings": {
+    "book": "Book a technician",
+    "viewOpen": "Booked ({{status}}): view booking",
+    "detailTitle": "Booking",
+    "timeline": "Timeline",
+    "technician": "Your technician",
+    "call": "Call {{name}}",
+    "status": {
+      "pending": "Finding a technician",
+      "assigned": "Technician assigned",
+      "accepted": "Confirmed",
+      "on_the_way": "On the way",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "statusHint": {
+      "customer": {
+        "pending": "We're looking for a technician in your area. You'll see it here as soon as one is assigned.",
+        "assigned": "A technician has been assigned and will confirm soon. You can still cancel.",
+        "accepted": "Your technician confirmed the visit.",
+        "on_the_way": "Your technician is on the way.",
+        "done": "Job done. It's saved in your history with its cost.",
+        "cancelled": "This booking was cancelled."
+      },
+      "technician": {
+        "pending": "This job is waiting for a technician.",
+        "assigned": "New job for you: accept or reject it.",
+        "accepted": "Accepted. Tap \"On the way\" when you leave.",
+        "on_the_way": "Tap \"Done\" when the job is finished.",
+        "done": "Finished. Thank you!",
+        "cancelled": "The customer cancelled this job."
+      }
+    },
+    "events": {
+      "created": "Booking made",
+      "assigned": "Technician assigned",
+      "rejected": "A technician declined",
+      "accepted": "Technician confirmed",
+      "on_the_way": "Technician on the way",
+      "done": "Job done",
+      "cancelled": "Cancelled"
+    },
+    "slots": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "slotsLong": {
+      "morning": "Morning (9–12)",
+      "afternoon": "Afternoon (12–4)",
+      "evening": "Evening (4–8)"
+    },
+    "sections": {
+      "open": "Current",
+      "past": "Past"
+    },
+    "empty": {
+      "title": "No bookings yet",
+      "message": "Open a task and tap \"Book a technician\" to get it done at a fixed price.",
+      "action": "Go to my tasks"
+    },
+    "guest": {
+      "title": "Create an account to book",
+      "message": "Booking a technician needs an account so they can reach you. Your assets and tasks are kept."
+    },
+    "cancel": {
+      "button": "Cancel booking",
+      "title": "Cancel this booking?",
+      "message": "The technician will be told. You can book again any time.",
+      "confirm": "Cancel booking"
+    },
+    "new": {
+      "title": "Book a technician",
+      "stepTitle": {
+        "1": "Choose a service",
+        "2": "Pick a day and time",
+        "3": "Where?",
+        "4": "Confirm"
+      },
+      "recommended": "For this task",
+      "duration": "About {{n}} min",
+      "perUnit": "{{price}} per unit × {{n}}",
+      "fixedPriceNote": "Fixed prices: what you see is what you pay, parts listed in the description included.",
+      "date": "Day",
+      "slot": "Time",
+      "city": "City",
+      "area": "Area / district",
+      "areaPlaceholder": "e.g. Karrada",
+      "address": "Address",
+      "addressPlaceholder": "Street, house number, nearest landmark",
+      "phone": "Phone",
+      "notes": "Notes for the technician (optional)",
+      "notesPlaceholder": "e.g. The blue gate, call when you arrive",
+      "total": "Total (fixed price)",
+      "payNote": "Pay the technician in cash when the job is done.",
+      "confirm": "Confirm booking",
+      "noServicesTitle": "No services yet",
+      "noServicesMessage": "We don't offer a fixed-price service for this yet."
+    },
+    "errors": {
+      "area": "Enter your area (2–60 characters)",
+      "address": "Enter the address (at least 5 characters)",
+      "phone": "Enter a valid phone number",
+      "notes": "Keep notes under 500 characters",
+      "accountRequired": "Please create an account first. Your data will be kept.",
+      "alreadyBooked": "This task already has an open booking.",
+      "invalidDate": "Pick a day from tomorrow onwards.",
+      "serviceUnavailable": "This service isn't available for this asset any more.",
+      "statusChanged": "This booking has changed in the meantime. It's been refreshed.",
+      "notFound": "This booking isn't available."
+    }
+  },
+  "jobs": {
+    "customer": "Customer",
+    "actions": {
+      "accepted": "Accept job",
+      "reject": "Reject",
+      "on_the_way": "I'm on the way",
+      "done": "Mark job done"
+    },
+    "reject": {
+      "title": "Reject this job?",
+      "message": "It will be offered to another technician.",
+      "confirm": "Reject"
+    },
+    "done": {
+      "title": "Finish this job?",
+      "message": "The customer's task is marked done and {{price}} is recorded in their history.",
+      "confirm": "Finish job"
     }
   }
 }

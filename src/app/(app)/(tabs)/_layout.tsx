@@ -61,6 +61,15 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="bookings"
+        options={{
+          title: t('tabs.bookings'),
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} active="construct" inactive="construct-outline" />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: t('tabs.settings'),

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Badge } from '@/components/badge';
@@ -11,6 +11,8 @@ import { Card } from '@/components/card';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { ASSET_ICON } from '@/features/assets/display';
+import { findOpenBookingForTask } from '@/features/bookings/api';
+import type { Booking } from '@/features/bookings/types';
 import { listLogs } from '@/features/history/api';
 import { LogRow } from '@/features/history/log-row';
 import type { LogWithContext } from '@/features/history/types';
@@ -22,6 +24,7 @@ import { MarkDoneForm } from '@/features/maintenance/mark-done-form';
 import { withStatus } from '@/features/maintenance/task-view';
 import { formatDate, formatNumber } from '@/lib/format';
 import { useQuery } from '@/lib/use-query';
+import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -29,13 +32,16 @@ export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useQuery(`task:${id}`, async () => {
     const task = await getTask(id);
-    const logs = (await listLogs(task.asset_id)).filter((log) => log.task_id === task.id);
-    return { task, logs };
+    const [allLogs, openBooking] = await Promise.all([listLogs(task.asset_id), findOpenBookingForTask(task.id)]);
+    const logs = allLogs.filter((log) => log.task_id === task.id);
+    return { task, logs, openBooking };
   });
   return (
     <Screen edges={['bottom']}>
       <QueryBoundary query={query}>
-        {({ task, logs }) => <TaskDetail task={task} logs={logs} reload={query.reload} />}
+        {({ task, logs, openBooking }) => (
+          <TaskDetail task={task} logs={logs} openBooking={openBooking} reload={query.reload} />
+        )}
       </QueryBoundary>
     </Screen>
   );
@@ -44,12 +50,15 @@ export default function TaskDetailScreen() {
 function TaskDetail({
   task: raw,
   logs,
+  openBooking,
   reload,
 }: {
   task: TaskWithContext;
   logs: LogWithContext[];
+  openBooking: Booking | null;
   reload: () => void;
 }) {
+  const { isGuest } = useAuth();
   const { t } = useTranslation();
   const { language, isRTL } = useLanguage();
   const { colors } = useTheme();
@@ -98,6 +107,30 @@ function TaskDetail({
         />
       ) : (
         <Button title={t('tasks.markDone.button')} onPress={() => setMarking(true)} />
+      )}
+
+      {/* Book a technician: an open booking shows instead; guests create an account first. */}
+      {openBooking ? (
+        <Button
+          title={t('bookings.viewOpen', { status: t(`bookings.status.${openBooking.status}`) })}
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/booking/[id]', params: { id: openBooking.id } })}
+        />
+      ) : (
+        <Button
+          title={t('bookings.book')}
+          variant="secondary"
+          onPress={() => {
+            if (isGuest) {
+              Alert.alert(t('bookings.guest.title'), t('bookings.guest.message'), [
+                { text: t('common.cancel'), style: 'cancel' },
+                { text: t('guest.createAccount'), onPress: () => router.push('/account/create') },
+              ]);
+              return;
+            }
+            router.push({ pathname: '/booking/new', params: { taskId: raw.id } });
+          }}
+        />
       )}
 
       <InfoCard icon="information-circle" title={t('tasks.detail.what')}>
