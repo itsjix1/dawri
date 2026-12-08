@@ -1,6 +1,7 @@
 /**
  * The add/edit asset form: its state, validation and conversion (pure, unit-tested).
  */
+import type { HomeFeatures } from '@/features/maintenance/generate';
 import type { AssetType } from '@/features/maintenance/types';
 
 import type { Asset, AssetInput, WaterHeaterType } from './types';
@@ -66,6 +67,16 @@ export function parseWholeNumber(text: string): number | null {
   return Number(ascii);
 }
 
+/** The home features that decide which templates apply. */
+export function homeFeaturesFromForm(form: AssetFormState): HomeFeatures {
+  return {
+    ac_split_units: form.acSplitUnits,
+    water_heater_type: form.waterHeaterType,
+    has_water_tank: form.hasWaterTank,
+    has_ro_filter: form.hasRoFilter,
+  };
+}
+
 /** Error keys (translated by the screen); empty object = valid. */
 export function validateAssetForm(
   type: AssetType,
@@ -89,12 +100,7 @@ export function toAssetInput(type: AssetType, form: AssetFormState, defaultHomeN
     return {
       type,
       name: form.name.trim() || defaultHomeName,
-      details: {
-        ac_split_units: form.acSplitUnits,
-        water_heater_type: form.waterHeaterType,
-        has_water_tank: form.hasWaterTank,
-        has_ro_filter: form.hasRoFilter,
-      },
+      details: homeFeaturesFromForm(form),
     };
   }
   const make = form.make.trim();

@@ -7,10 +7,11 @@
     "loading": "Loading…",
     "error": "Something went wrong",
     "saved": "Saved",
-    "comingSoon": "Coming in a later phase",
     "retry": "Retry",
     "decrease": "Decrease",
-    "increase": "Increase"
+    "increase": "Increase",
+    "next": "Next",
+    "back": "Back"
   },
   "auth": {
     "signIn": "Sign in",
@@ -38,23 +39,23 @@
   },
   "tabs": {
     "home": "Home",
-    "settings": "Settings"
+    "settings": "Settings",
+    "assets": "Assets"
   },
   "home": {
     "greeting": "Hello, {{name}}",
     "greetingNoName": "Hello",
-    "customer": {
-      "title": "Your homes and cars",
-      "body": "Soon you'll add your assets here and Dawri will build their maintenance schedule automatically."
+    "subtitle": "Here's what your home and car need.",
+    "empty": {
+      "title": "Let's set up your schedule",
+      "message": "Add your home or car and Dawri will build its maintenance schedule for Iraq's seasons."
     },
-    "technician": {
-      "title": "Your jobs",
-      "body": "Jobs assigned to you will appear here."
+    "stats": {
+      "overdue": "Overdue",
+      "thisMonth": "Due this month"
     },
-    "admin": {
-      "title": "Admin",
-      "body": "Manage services, prices and technicians from here."
-    }
+    "nextTasks": "Next up",
+    "allCaughtUp": "You're all caught up. Nothing is due soon."
   },
   "settings": {
     "title": "Settings",
@@ -109,6 +110,126 @@
       "kmAt": "at {{km}} km",
       "kmLeft": "at {{km}} km ({{left}} km left)",
       "kmPassed": "at {{km}} km (passed)"
+    },
+    "detail": {
+      "title": "Task",
+      "what": "What it is",
+      "why": "Why it matters",
+      "cost": "Estimated cost",
+      "costRange": "{{min}} – {{max}} IQD",
+      "costUpTo": "Up to {{max}} IQD",
+      "costFree": "Free: you can do it yourself",
+      "costPerUnit": "For {{n}} AC units",
+      "costNote": "Typical market prices. Fixed-price booking comes later.",
+      "lastDone": "Last done",
+      "neverRecorded": "Not recorded yet",
+      "historyLater": "Full history and costs are coming in a later update."
+    },
+    "markDone": {
+      "button": "Mark as done",
+      "title": "Mark as done",
+      "when": "When did you do it?",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "pickDate": "Pick a date",
+      "km": "Odometer at the time (km)",
+      "kmOptional": "Odometer at the time (km, optional)",
+      "kmInvalid": "Enter the odometer reading in km (numbers only)",
+      "save": "Save",
+      "success": "Marked as done. The next due date has been updated."
+    }
+  },
+  "assets": {
+    "add": "Add asset",
+    "addFirst": "Add your first asset",
+    "edit": "Edit asset",
+    "editHint": "Changing these can add or remove tasks (for example, adding an RO filter adds its cartridge task).",
+    "defaultHomeName": "My home",
+    "km": "{{km}} km",
+    "acUnits": "AC units: {{n}}",
+    "type": {
+      "home": "Home",
+      "car": "Car"
+    },
+    "heater": {
+      "electric": "Electric",
+      "gas": "Gas",
+      "solar": "Solar",
+      "none": "None"
+    },
+    "heaterShort": {
+      "electric": "Electric water heater",
+      "gas": "Gas water heater",
+      "solar": "Solar water heater",
+      "none": "No water heater"
+    },
+    "form": {
+      "name": "Name",
+      "nameOptional": "Name (optional)",
+      "acSplitUnits": "Split AC units",
+      "waterHeater": "Water heater",
+      "hasWaterTank": "Roof water tank",
+      "hasWaterTankHint": "A tank on the roof that stores mains water",
+      "hasRoFilter": "Drinking-water filter (RO)",
+      "hasRoFilterHint": "A reverse-osmosis filter under the sink",
+      "make": "Make",
+      "makePlaceholder": "e.g. Toyota",
+      "model": "Model",
+      "modelPlaceholder": "e.g. Corolla",
+      "year": "Year",
+      "odometer": "Odometer (km)",
+      "carNamePlaceholder": "e.g. My Corolla"
+    },
+    "errors": {
+      "makeRequired": "Enter the make",
+      "modelRequired": "Enter the model",
+      "yearInvalid": "Enter a year between 1980 and next year",
+      "odometerInvalid": "Enter the current reading in km (numbers only)"
+    },
+    "new": {
+      "title": "Add asset",
+      "step": "Step {{step}} of {{total}}",
+      "typeTitle": "What would you like to add?",
+      "typeHint": {
+        "home": "AC units, water heater, water tank, RO filter…",
+        "car": "Oil, filters, brakes, tyres, AC, battery…"
+      },
+      "detailsTitle": {
+        "home": "About your home",
+        "car": "About your car"
+      },
+      "historyTitle": "When did you last do these?",
+      "historyHint": "A rough answer is fine. If you're not sure, choose \"I don't know\": we'll mark it as due soon so you can check it.",
+      "taskCount": "Dawri will track {{n}} maintenance tasks for this asset.",
+      "save": "Create schedule"
+    },
+    "lastDone": {
+      "this_month": "This month",
+      "one_to_three_months": "1–3 months ago",
+      "three_to_six_months": "3–6 months ago",
+      "six_to_twelve_months": "6–12 months ago",
+      "over_a_year": "Over a year ago",
+      "unknown": "I don't know"
+    },
+    "counts": {
+      "overdue": "Overdue: {{n}}",
+      "dueSoon": "Due soon: {{n}}",
+      "upcoming": "Upcoming: {{n}}",
+      "allGood": "All good"
+    },
+    "empty": {
+      "title": "No assets yet",
+      "message": "Add a home or a car to get an automatic maintenance schedule."
+    },
+    "detail": {
+      "noTasksTitle": "No tasks",
+      "noTasksMessage": "None of our maintenance tasks apply to this asset's details."
+    },
+    "delete": {
+      "button": "Delete asset",
+      "title": "Delete this asset?",
+      "message": "\"{{name}}\" and its whole schedule will be deleted. This can't be undone.",
+      "confirm": "Delete"
     }
   }
 }

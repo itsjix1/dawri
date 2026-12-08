@@ -1,0 +1,171 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { Badge } from '@/components/badge';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { QueryBoundary } from '@/components/query-boundary';
+import { Screen } from '@/components/screen';
+import { ASSET_ICON } from '@/features/assets/display';
+import { getTask, type TaskWithContext } from '@/features/maintenance/api';
+import { todayISO } from '@/features/maintenance/dates';
+import { dueText, localized, STATUS_TONE } from '@/features/maintenance/display';
+import { estimatedCost } from '@/features/maintenance/generate';
+import { MarkDoneForm } from '@/features/maintenance/mark-done-form';
+import { withStatus } from '@/features/maintenance/task-view';
+import { formatDate, formatNumber } from '@/lib/format';
+import { useQuery } from '@/lib/use-query';
+import { useLanguage } from '@/providers/language-provider';
+import { radius, spacing, useTheme } from '@/theme';
+
+export default function TaskDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const query = useQuery(`task:${id}`, () => getTask(id));
+  return (
+    <Screen edges={['bottom']}>
+      <QueryBoundary query={query}>{(task) => <TaskDetail task={task} reload={query.reload} />}</QueryBoundary>
+    </Screen>
+  );
+}
+
+function TaskDetail({ task: raw, reload }: { task: TaskWithContext; reload: () => void }) {
+  const { t } = useTranslation();
+  const { language, isRTL } = useLanguage();
+  const { colors } = useTheme();
+  const [marking, setMarking] = useState(false);
+  const [justDone, setJustDone] = useState(false);
+
+  const task = withStatus(raw, todayISO());
+  const { template, asset } = task;
+  const cost = estimatedCost(template, asset.home_details);
+
+  return (
+    <>
+      <Card>
+        <AppText variant="title">{localized(template, 'title', language)}</AppText>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/asset/[id]', params: { id: asset.id } })}
+          style={styles.assetLink}>
+          <Ionicons name={ASSET_ICON[asset.type]} size={16} color={colors.accentText} />
+          <AppText variant="label" color="accentText">
+            {asset.name}
+          </AppText>
+          <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={14} color={colors.accentText} />
+        </Pressable>
+        <Badge label={t(`tasks.status.${task.status}`)} tone={STATUS_TONE[task.status]} />
+        <AppText color="textMuted">{dueText(task, t, language)}</AppText>
+      </Card>
+
+      {justDone ? (
+        <Card variant="highlight" accessibilityRole="alert">
+          <AppText variant="label" color="onPrimary">
+            {t('tasks.markDone.success')}
+          </AppText>
+        </Card>
+      ) : null}
+
+      {marking ? (
+        <MarkDoneForm
+          task={raw}
+          onCancel={() => setMarking(false)}
+          onDone={() => {
+            setMarking(false);
+            setJustDone(true);
+            reload();
+          }}
+        />
+      ) : (
+        <Button title={t('tasks.markDone.button')} onPress={() => setMarking(true)} />
+      )}
+
+      <InfoCard icon="information-circle" title={t('tasks.detail.what')}>
+        <AppText>{localized(template, 'description', language)}</AppText>
+      </InfoCard>
+
+      <InfoCard icon="shield-checkmark" title={t('tasks.detail.why')}>
+        <AppText>{localized(template, 'why', language)}</AppText>
+      </InfoCard>
+
+      <InfoCard icon="cash" title={t('tasks.detail.cost')}>
+        <AppText variant="heading">
+          {cost.max === 0
+            ? t('tasks.detail.costFree')
+            : cost.min === 0
+              ? t('tasks.detail.costUpTo', { max: formatNumber(cost.max, language) })
+              : t('tasks.detail.costRange', {
+                  min: formatNumber(cost.min, language),
+                  max: formatNumber(cost.max, language),
+                })}
+        </AppText>
+        {template.per_unit && asset.home_details ? (
+          <AppText variant="caption" color="textMuted">
+            {t('tasks.detail.costPerUnit', { n: formatNumber(Math.max(1, asset.home_details.ac_split_units), language) })}
+          </AppText>
+        ) : null}
+        <AppText variant="caption" color="textMuted">
+          {t('tasks.detail.costNote')}
+        </AppText>
+      </InfoCard>
+
+      <InfoCard icon="time" title={t('tasks.detail.lastDone')}>
+        <AppText>
+          {task.last_done_date
+            ? [
+                formatDate(task.last_done_date, language),
+                task.last_done_km !== null
+                  ? t('tasks.due.kmAt', { km: formatNumber(task.last_done_km, language) })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            : t('tasks.detail.neverRecorded')}
+        </AppText>
+        <AppText variant="caption" color="textMuted">
+          {t('tasks.detail.historyLater')}
+        </AppText>
+      </InfoCard>
+    </>
+  );
+}
+
+function InfoCard({
+  icon,
+  title,
+  children,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  children: ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Card>
+      <View style={styles.infoTitle}>
+        <View style={[styles.infoIcon, { backgroundColor: colors.surfaceMuted }]}>
+          <Ionicons name={icon} size={18} color={colors.accentText} />
+        </View>
+        <AppText variant="label" color="textMuted">
+          {title}
+        </AppText>
+      </View>
+      {children}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  assetLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start' },
+  infoTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  infoIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
