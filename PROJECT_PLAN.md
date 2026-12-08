@@ -127,26 +127,25 @@ details and first tasks by `create_asset()` (one transaction).
 | `odometer_km`         | int         | current reading, ≥ 0                    |
 | `odometer_updated_at` | timestamptz |                                         |
 
-#### `odometer_readings` — Phase 3
-History of odometer updates. A trigger copies the latest reading into
-`car_details.odometer_km` and recalculates mileage-based tasks.
+#### Odometer — Phase 3
+Kept simple: the current reading lives on `car_details.odometer_km` (no history table).
+The quick "Update odometer" screen (also opened by the monthly reminder) raises it;
+mileage tasks recalculate straight away because statuses are computed from it.
 
-| Column        | Type   | Notes             |
-| ------------- | ------ | ----------------- |
-| `asset_id`    | uuid FK → assets | cascade |
-| `km`          | int    | must be ≥ the previous reading |
-| `recorded_at` | timestamptz | default now() |
+#### `services` — Phase 4 (fixed-price service catalog) ✅
+| Column             | Type         | Notes                                              |
+| ------------------ | ------------ | -------------------------------------------------- |
+| `code`             | text unique  | e.g. `ac_deep_clean`                               |
+| `asset_type`       | `asset_type` |                                                    |
+| `title_*`, `description_*` | text | AR/EN                                            |
+| `price_iqd`        | int          | fixed, announced price                             |
+| `per_unit`         | boolean      | price per AC unit (× units at booking time)        |
+| `duration_minutes`, `sort_order`, `is_active` | |                                  |
 
-#### `services` — Phase 4 (fixed-price service catalog)
-| Column             | Type         | Notes                            |
-| ------------------ | ------------ | -------------------------------- |
-| `code`             | text unique  | e.g. `ac_split_cleaning`         |
-| `name_ar`, `name_en` | text       |                                  |
-| `description_ar`, `description_en` | text |                          |
-| `asset_type`       | `asset_type` |                                  |
-| `price_iqd`        | int          | fixed, pre-announced price, > 0  |
-| `duration_minutes` | int          |                                  |
-| `is_active`        | boolean      | default true                     |
+`service_templates (service_id, template_id)` links a service to the maintenance tasks it
+covers, so "Book a technician" on a task shows the matching services first.
+Seeded: AC deep clean (per unit), water tank cleaning, water heater service, RO cartridges,
+oil change, car AC & cooling check.
 
 #### `maintenance_templates` — Phase 2
 The rules that generate the schedule. Admins manage them (later); a starter set is seeded.
@@ -207,66 +206,60 @@ template's lead time and the car's odometer. They are not stored, so they never 
 The app also calculates the due dates (same module) when an asset is created or a
 task is marked done.
 
-#### `maintenance_logs` — Phase 3 (history & cost)
-| Column         | Type        | Notes                                     |
-| -------------- | ----------- | ----------------------------------------- |
-| `asset_id`     | uuid FK → assets | cascade                              |
-| `owner_id`     | uuid FK → profiles |                                     |
-| `task_id`      | uuid FK → maintenance_tasks | nullable                   |
-| `booking_id`   | uuid FK → bookings | nullable (Phase 4)                 |
-| `title`        | text        |                                           |
-| `performed_at` | date        |                                           |
-| `odometer_km`  | int         | cars only                                 |
-| `cost_iqd`     | int         | ≥ 0                                       |
-| `performed_by` | text        | `self`, `dawri_technician`, `other`      |
-| `notes`        | text        |                                           |
+#### `maintenance_logs` — Phase 3 (history & cost) ✅
+| Column         | Type        | Notes                                                  |
+| -------------- | ----------- | ------------------------------------------------------ |
+| `asset_id`, `owner_id` | uuid |                                                     |
+| `task_id`, `template_id` | uuid | null = unplanned repair (then `title` is required) |
+| `booking_id`   | uuid        | set when a technician finished the job (Phase 4)       |
+| `title`        | text        | unplanned repairs only                                 |
+| `performed_at` | date        | not in the future                                      |
+| `odometer_km`  | int         | cars                                                   |
+| `cost_iqd`     | int         | optional                                               |
+| `performed_by` | enum        | `self`, `technician`, `workshop`                       |
+| `notes`        | text        |                                                        |
+| `applied_to_task`, `prev_*` | | rollback data: the task's values before this record |
 
-Yearly spending summary: a view, `asset_yearly_spending`
-(`asset_id, year, total_iqd, count`), grouping `maintenance_logs` by
-`extract(year from performed_at)`.
+Users can only **read** logs directly. Writes go through `add_maintenance_log()`,
+`update_maintenance_log()` and `delete_maintenance_log()`: a record moves its task forward
+only if it is the newest one, and deleting the newest restores the task exactly.
+Spending (this year, last year, by month) is calculated in the app
+(`src/features/history/spending.ts`, unit-tested) instead of a database view.
 
-#### `technician_profiles` — Phase 4
-| Column         | Type        | Notes                               |
-| -------------- | ----------- | ----------------------------------- |
-| `id`           | uuid PK FK → profiles |                           |
-| `bio`          | text        |                                     |
-| `cities`       | text[]      | cities they cover                   |
-| `is_verified`  | boolean     | set by admin                        |
-| `is_active`    | boolean     |                                     |
-| `rating_avg`   | numeric(2,1)| maintained by trigger on `ratings`  |
-| `rating_count` | int         |                                     |
+#### `technician_profiles` — Phase 4 ✅
+`id` (= profile), `phone`, `bio`, `specialties asset_type[]`, `cities text[]` (city codes,
+e.g. `baghdad`), `areas text[]` (preferred districts), `is_verified`, `is_active`,
+`rating_avg`, `rating_count`. (Replaces the planned `technician_services` table: a
+specialty of `home` or `car` is enough for now.)
 
-#### `technician_services` — Phase 4 (many-to-many)
-`technician_id` FK → technician_profiles, `service_id` FK → services, PK (both).
+#### `bookings` — Phase 4 ✅
+Customer, asset, optional task, service, technician, `price_iqd` (**snapshot**),
+`scheduled_date` + `time_slot` (morning / afternoon / evening), `city`, `area`,
+`address`, `phone`, `notes`, `status`, `completed_at`. Display snapshots
+(`asset_label`, `customer_name`, `technician_name`, `technician_phone`) let each side see
+the other's name without reading their private profile.
 
-#### `bookings` — Phase 4
-| Column          | Type             | Notes                                       |
-| --------------- | ---------------- | ------------------------------------------- |
-| `customer_id`   | uuid FK → profiles |                                           |
-| `technician_id` | uuid FK → technician_profiles | null until assigned            |
-| `service_id`    | uuid FK → services |                                           |
-| `asset_id`      | uuid FK → assets |                                             |
-| `task_id`       | uuid FK → maintenance_tasks | nullable (one-tap booking from a due task) |
-| `price_iqd`     | int              | **snapshot** of the service price at booking time |
-| `scheduled_for` | timestamptz      |                                             |
-| `address`       | text             |                                             |
-| `notes`         | text             |                                             |
-| `status`        | `booking_status` | default `pending`                           |
-| `completed_at`  | timestamptz      |                                             |
-
-**Status flow:**
+**Status flow** (enforced by `set_booking_status()` in the database):
 ```
-pending ──admin assigns──> assigned ──tech──> accepted ──tech──> on_the_way ──tech──> done
-                              └──tech──> rejected (admin can reassign → assigned)
-pending / assigned / accepted ──customer──> cancelled
+pending ─auto/admin→ assigned ─tech→ accepted ─tech→ on_the_way ─tech→ done
+assigned ─tech rejects (reject_booking)→ next technician, or back to pending
+pending / assigned ─customer→ cancelled        any open status ─admin→ cancelled
 ```
-Status changes go **only** through the `set_booking_status(booking_id, new_status)`
-function (`security definer`). It checks who is calling and whether the
-transition is allowed, then writes to `booking_status_history`. When the status
-becomes `done`, it also completes the linked task and creates a `maintenance_logs` row.
+- `create_booking()`: no guests, owner's asset, matching active service, no second open
+  booking for the same task, date from tomorrow to +30 days. Then **auto-assignment**:
+  active + verified technician with the right specialty and city who hasn't rejected it;
+  same district first, then fewest open jobs, then best rating.
+- **done** saves a `maintenance_logs` row (price, `performed_by = technician`) and moves the
+  task forward with `next_due_after_completion()`, a SQL copy of the app's schedule maths
+  (checked against the TypeScript version on 2,000 random cases).
 
-#### `booking_status_history` — Phase 4
-`booking_id` FK, `status booking_status`, `changed_by` FK → profiles, `created_at`.
+#### `booking_events` — Phase 4 ✅
+The timeline: `event` (created, assigned, rejected, accepted, on_the_way, done, cancelled),
+`actor_id`, `actor_role`, `note`, `created_at`. `bookings` and `booking_events` are in the
+`supabase_realtime` publication for live updates (RLS still applies).
+
+Demo technicians: create 3 users in the dashboard, then run
+`supabase/seed/demo_technicians.sql`.
 
 #### `ratings` — Phase 5
 | Column          | Type   | Notes                                       |
@@ -290,18 +283,17 @@ RLS is turned on for **every** table. The rules use these helper functions
 
 | Table                    | SELECT                                                                | INSERT                         | UPDATE                                    | DELETE           |
 | ------------------------ | --------------------------------------------------------------------- | ------------------------------ | ----------------------------------------- | ---------------- |
-| `profiles`               | own row; admin all; technician ↔ customer names on shared bookings   | trigger only                   | own row (**not** `role`: column privileges); admin all | none (cascade from auth) |
+| `profiles`               | own row; admin all (booking names come from snapshots on `bookings`) | trigger only                   | own row (**not** `role`: column privileges); admin all | none (cascade from auth) |
 | `assets`                 | owner; admin                                                          | owner (`owner_id = auth.uid()`) | owner                                     | owner            |
 | `home_details` / `car_details` | `owns_asset(asset_id)`; admin; assigned technician (read-only) | `owns_asset`                   | `owns_asset`                              | `owns_asset`     |
 | `odometer_readings`      | `owns_asset`                                                          | `owns_asset`                   | none                                      | `owns_asset`     |
 | `maintenance_templates`  | any authenticated user                                                | admin                          | admin                                     | admin            |
 | `maintenance_tasks`      | `owner_id = auth.uid()`; admin                                        | owner                          | owner                                     | owner            |
-| `maintenance_logs`       | `owner_id = auth.uid()`; admin                                        | owner                          | owner                                     | owner            |
+| `maintenance_logs`       | `owner_id = auth.uid()`; admin                                        | functions only                 | functions only                            | functions only   |
 | `services`               | any authenticated user (active only); admin all                       | admin                          | admin                                     | admin            |
-| `technician_profiles`    | any authenticated user                                                | admin                          | self (bio, cities) / admin                | admin            |
-| `technician_services`    | any authenticated user                                                | admin                          | admin                                     | admin            |
-| `bookings`               | customer own; assigned technician; admin                              | customer (`customer_id = auth.uid()`, status `pending`, price must match the service) | via `set_booking_status()` only; admin assigns technician | none |
-| `booking_status_history` | anyone who can see the booking                                        | function only                  | none                                      | none             |
+| `technician_profiles`    | self; admin                                                           | admin (or seed script)         | admin                                     | admin            |
+| `bookings`               | customer own; assigned technician; admin                              | `create_booking()` only        | `set_booking_status()`, `reject_booking()`, `assign_booking()` only | none |
+| `booking_events`         | anyone who can see the booking                                        | functions only                 | none                                      | none             |
 | `ratings`                | any authenticated user                                                | customer of a `done` booking, once | none                                  | admin            |
 
 ---
@@ -350,19 +342,23 @@ supabase/migrations/       # SQL, applied in filename order
 - Schedule tab: all tasks grouped as Overdue / Due soon / Upcoming
 - Mark a task done or skipped, which creates the next occurrence
 
-### Phase 3: Reminders, odometer, history
-- expo-notifications: permission flow, local notifications `reminder_days_before`
-  ahead of due dates, rescheduled whenever tasks change
-- Odometer update screen; mileage tasks recalculate
-- `maintenance_logs` + history screen + add log entry (cost, date, notes)
-- Yearly spending summary per asset
+### Phase 3: Reminders, odometer, history ✅
+- `maintenance_logs` + functions; "Mark as done" records date, km, cost, who did it, notes
+- Asset history, add / edit / delete records (deleting the newest rolls the task back)
+- Spending card per asset (this year, last year, monthly bars); "Spent this year" on Home
+- Local reminders (expo-notifications): due date − lead days and on the due day at
+  10:00 Baghdad time; monthly "Update your odometer" per car; rescheduled after every
+  change; tap opens the task / odometer screen. Permission asked after the first asset.
+  Settings: Reminders switch + "Send test notification"
+- Quick odometer screen
 
-### Phase 4: Services, booking, technicians
-- Migrations: `services`, `technician_profiles`, `technician_services`, `bookings`,
-  `booking_status_history`, `set_booking_status()`
-- Service catalog with fixed prices; one-tap "Book a technician" on a due task
-- Booking detail with a status timeline (Supabase Realtime for live updates)
-- Technician app: jobs list, accept/reject, "on the way", "done"
+### Phase 4: Services, booking, technicians ✅
+- Migration `20261213000001_bookings.sql`: services, technician_profiles, bookings,
+  booking_events, status rules, auto-assignment, Realtime, 6 seeded services
+- Customer: "Book a technician" on a task → service (fixed price) → day + time → address →
+  confirm; guests create an account first. Bookings tab and booking detail with a live
+  timeline; cancel before acceptance
+- Technician (role `technician`): Jobs tab, accept / reject, on the way, done
 
 ### Phase 5: Ratings, admin, polish, release
 - Ratings after `done` (1–5 stars + comment); technician average
