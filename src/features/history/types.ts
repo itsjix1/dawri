@@ -1,5 +1,5 @@
 import type { ISODate } from '@/features/maintenance/dates';
-import type { AssetType } from '@/features/maintenance/types';
+import type { AssetType, TaskTrigger } from '@/features/maintenance/types';
 
 export type PerformedBy = 'self' | 'technician' | 'workshop';
 export const PERFORMED_BY: PerformedBy[] = ['self', 'technician', 'workshop'];
@@ -23,7 +23,7 @@ export type MaintenanceLog = {
 
 /** A log with what's needed to show it in a list. */
 export type LogWithContext = MaintenanceLog & {
-  template: { title_ar: string; title_en: string } | null;
+  template: { title_ar: string; title_en: string; trigger: TaskTrigger } | null;
   asset: { id: string; name: string; type: AssetType };
 };
 

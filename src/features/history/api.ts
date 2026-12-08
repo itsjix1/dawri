@@ -7,7 +7,8 @@ import { supabase } from '@/lib/supabase';
 
 import type { LogInput, LogWithContext } from './types';
 
-const LOG_SELECT = '*, template:maintenance_templates(title_ar, title_en), asset:assets(id, name, type)';
+const LOG_SELECT =
+  '*, template:maintenance_templates(title_ar, title_en, trigger), asset:assets(id, name, type)';
 
 /** Newest first. All of the user's records, or one asset's. */
 export async function listLogs(assetId?: string): Promise<LogWithContext[]> {

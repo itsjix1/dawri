@@ -59,7 +59,8 @@
       "thisMonth": "Due this month"
     },
     "nextTasks": "Next up",
-    "allCaughtUp": "You're all caught up. Nothing is due soon."
+    "allCaughtUp": "You're all caught up. Nothing is due soon.",
+    "spentThisYear": "Spent on maintenance this year"
   },
   "settings": {
     "title": "Settings",
@@ -131,8 +132,7 @@
       "costPerUnit": "For {{n}} AC units",
       "costNote": "Typical market prices. Fixed-price booking comes later.",
       "lastDone": "Last done",
-      "neverRecorded": "Not recorded yet",
-      "historyLater": "Full history and costs are coming in a later update."
+      "neverRecorded": "Not recorded yet"
     },
     "markDone": {
       "button": "Mark as done",
@@ -327,6 +327,50 @@
       "kmInvalid": "Enter the odometer reading in km (numbers only)",
       "costInvalid": "Enter the cost in IQD (numbers only)",
       "notesTooLong": "Keep notes under 1000 characters"
+    },
+    "title": "History",
+    "add": "Add record",
+    "empty": "No records yet. Marking a task done adds one, or add a repair yourself.",
+    "emptyTask": "Not done yet in Dawri.",
+    "showAll": "Show all ({{n}})",
+    "new": {
+      "forWhat": "What was it for?",
+      "other": "Something else (repair)",
+      "taskHint": "If this is the newest time it was done, the task's next due date moves forward."
+    },
+    "edit": {
+      "title": "Edit record",
+      "unplanned": "Repair"
+    },
+    "delete": {
+      "button": "Delete record",
+      "title": "Delete this record?",
+      "message": "It will be removed from your history and spending.",
+      "messageTask": "It will be removed from your history and spending. If it's the latest time this task was done, the task goes back to its previous due date.",
+      "confirm": "Delete"
+    },
+    "spending": {
+      "title": "Spending",
+      "thisYear": "This year",
+      "lastYear": "Last year",
+      "chartLabel": "Spending by month this year: {{months}}",
+      "none": "nothing yet",
+      "hint": "Add a cost when you mark a task done to see your spending here."
     }
+  },
+  "money": {
+    "iqd": "{{amount}} IQD"
+  },
+  "odometer": {
+    "title": "Update odometer",
+    "update": "Update odometer",
+    "current": "Last reading: {{km}} km ({{date}})",
+    "newReading": "Reading now (km)",
+    "invalid": "Enter the reading in km (numbers only)",
+    "lower": "That's lower than the last reading ({{km}} km). To correct a mistake, edit the car instead.",
+    "saved": "Saved. Your mileage tasks are up to date.",
+    "mileageTasks": "Mileage tasks",
+    "notACar": "Only for cars",
+    "notACarMessage": "This screen updates a car's odometer."
   }
 }

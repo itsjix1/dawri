@@ -15,6 +15,11 @@ import { Screen } from '@/components/screen';
 import { deleteAsset, getAsset } from '@/features/assets/api';
 import { ASSET_ICON, assetSubtitle } from '@/features/assets/display';
 import type { Asset } from '@/features/assets/types';
+import { listLogs } from '@/features/history/api';
+import { LogRow } from '@/features/history/log-row';
+import { spendingSummary } from '@/features/history/spending';
+import { SpendingCard } from '@/features/history/spending-card';
+import type { LogWithContext } from '@/features/history/types';
 import { listTasks, type TaskWithContext } from '@/features/maintenance/api';
 import { todayISO } from '@/features/maintenance/dates';
 import { STATUS_TONE } from '@/features/maintenance/display';
@@ -28,8 +33,8 @@ import { radius, spacing, useTheme } from '@/theme';
 export default function AssetDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useQuery(`asset:${id}`, async () => {
-    const [asset, tasks] = await Promise.all([getAsset(id), listTasks(id)]);
-    return { asset, tasks };
+    const [asset, tasks, logs] = await Promise.all([getAsset(id), listTasks(id), listLogs(id)]);
+    return { asset, tasks, logs };
   });
 
   return (
@@ -40,11 +45,23 @@ export default function AssetDetailScreen() {
   );
 }
 
-function AssetDetail({ asset, tasks }: { asset: Asset; tasks: TaskWithContext[] }) {
+/** How many history records to show before "Show all". */
+const LOGS_PREVIEW = 5;
+
+function AssetDetail({
+  asset,
+  tasks,
+  logs,
+}: {
+  asset: Asset;
+  tasks: TaskWithContext[];
+  logs: LogWithContext[];
+}) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { colors } = useTheme();
   const [deleting, setDeleting] = useState(false);
+  const [allLogs, setAllLogs] = useState(false);
 
   const today = todayISO();
   const groups = groupByStatus(sortByUrgency(tasks.map((task) => withStatus(task, today))));
@@ -114,6 +131,40 @@ function AssetDetail({ asset, tasks }: { asset: Asset; tasks: TaskWithContext[] 
           </View>
         ))
       )}
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <AppText variant="heading" style={styles.flex}>
+            {t('history.title')}
+          </AppText>
+          <Button
+            title={t('history.add')}
+            variant="ghost"
+            onPress={() => router.push({ pathname: '/history/new', params: { assetId: asset.id } })}
+          />
+        </View>
+        {logs.length > 0 ? <SpendingCard summary={spendingSummary(logs, today)} /> : null}
+        {logs.length === 0 ? (
+          <AppText color="textMuted">{t('history.empty')}</AppText>
+        ) : (
+          (allLogs ? logs : logs.slice(0, LOGS_PREVIEW)).map((log) => <LogRow key={log.id} log={log} />)
+        )}
+        {!allLogs && logs.length > LOGS_PREVIEW ? (
+          <Button
+            title={t('history.showAll', { n: logs.length })}
+            variant="ghost"
+            onPress={() => setAllLogs(true)}
+          />
+        ) : null}
+      </View>
+
+      {asset.type === 'car' ? (
+        <Button
+          title={t('odometer.update')}
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/asset/[id]/odometer', params: { id: asset.id } })}
+        />
+      ) : null}
 
       <View style={styles.spacer} />
       <Button title={t('assets.delete.button')} variant="danger" onPress={onDelete} loading={deleting} />

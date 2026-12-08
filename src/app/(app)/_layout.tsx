@@ -23,6 +23,9 @@ export default function AppLayout() {
       <Stack.Screen name="asset/[id]/edit" options={{ title: t('assets.edit') }} />
       <Stack.Screen name="task/[id]" options={{ title: t('tasks.detail.title') }} />
       <Stack.Screen name="account/create" options={{ title: t('guest.createAccount') }} />
+      <Stack.Screen name="asset/[id]/odometer" options={{ title: t('odometer.title') }} />
+      <Stack.Screen name="history/new" options={{ title: t('history.add') }} />
+      <Stack.Screen name="history/[id]" options={{ title: t('history.edit.title') }} />
     </Stack>
   );
 }

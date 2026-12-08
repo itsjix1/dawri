@@ -12,8 +12,11 @@ import { QueryBoundary } from '@/components/query-boundary';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
 import { listAssets } from '@/features/assets/api';
+import { listLogs } from '@/features/history/api';
+import { formatIQD } from '@/features/history/display';
+import { yearTotal } from '@/features/history/spending';
 import { listTasks } from '@/features/maintenance/api';
-import { todayISO } from '@/features/maintenance/dates';
+import { parts, todayISO } from '@/features/maintenance/dates';
 import { isDueThisMonth } from '@/features/maintenance/schedule';
 import { TaskRow } from '@/features/maintenance/task-row';
 import { sortByUrgency, withStatus } from '@/features/maintenance/task-view';
@@ -30,10 +33,12 @@ const NEXT_TASKS = 5;
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { profile, profileStatus, profileError, retryProfile } = useAuth();
+  const { colors } = useTheme();
   const dashboard = useQuery('dashboard', async () => {
-    const [assets, tasks] = await Promise.all([listAssets(), listTasks()]);
-    return { assets, tasks };
+    const [assets, tasks, logs] = await Promise.all([listAssets(), listTasks(), listLogs()]);
+    return { assets, tasks, logs };
   });
+  const { language } = useLanguage();
 
   if (profileStatus === 'error') {
     return (
@@ -68,7 +73,7 @@ export default function HomeScreen() {
       </View>
 
       <QueryBoundary query={dashboard}>
-        {({ assets, tasks }) => {
+        {({ assets, tasks, logs }) => {
           if (assets.length === 0) {
             return (
               <EmptyState
@@ -100,6 +105,18 @@ export default function HomeScreen() {
                 />
                 <StatCard icon="calendar" label={t('home.stats.thisMonth')} value={thisMonth} tone="highlight" />
               </View>
+
+              <Card style={styles.spent}>
+                <Ionicons name="wallet" size={22} color={colors.accentText} />
+                <View style={styles.flex}>
+                  <AppText variant="caption" color="textMuted">
+                    {t('home.spentThisYear')}
+                  </AppText>
+                  <AppText variant="heading">
+                    {formatIQD(yearTotal(logs, parts(today).year), t, language)}
+                  </AppText>
+                </View>
+              </Card>
 
               <AppText variant="heading" style={styles.sectionTitle}>
                 {t('home.nextTasks')}
@@ -162,4 +179,6 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: spacing.md },
   stat: { flex: 1, gap: spacing.xs, borderRadius: radius.lg },
   sectionTitle: { marginTop: spacing.sm },
+  spent: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  flex: { flex: 1, gap: 2 },
 });

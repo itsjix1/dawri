@@ -11,6 +11,9 @@ import { Card } from '@/components/card';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { ASSET_ICON } from '@/features/assets/display';
+import { listLogs } from '@/features/history/api';
+import { LogRow } from '@/features/history/log-row';
+import type { LogWithContext } from '@/features/history/types';
 import { getTask, type TaskWithContext } from '@/features/maintenance/api';
 import { todayISO } from '@/features/maintenance/dates';
 import { dueText, localized, STATUS_TONE } from '@/features/maintenance/display';
@@ -24,15 +27,29 @@ import { radius, spacing, useTheme } from '@/theme';
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const query = useQuery(`task:${id}`, () => getTask(id));
+  const query = useQuery(`task:${id}`, async () => {
+    const task = await getTask(id);
+    const logs = (await listLogs(task.asset_id)).filter((log) => log.task_id === task.id);
+    return { task, logs };
+  });
   return (
     <Screen edges={['bottom']}>
-      <QueryBoundary query={query}>{(task) => <TaskDetail task={task} reload={query.reload} />}</QueryBoundary>
+      <QueryBoundary query={query}>
+        {({ task, logs }) => <TaskDetail task={task} logs={logs} reload={query.reload} />}
+      </QueryBoundary>
     </Screen>
   );
 }
 
-function TaskDetail({ task: raw, reload }: { task: TaskWithContext; reload: () => void }) {
+function TaskDetail({
+  task: raw,
+  logs,
+  reload,
+}: {
+  task: TaskWithContext;
+  logs: LogWithContext[];
+  reload: () => void;
+}) {
   const { t } = useTranslation();
   const { language, isRTL } = useLanguage();
   const { colors } = useTheme();
@@ -125,10 +142,16 @@ function TaskDetail({ task: raw, reload }: { task: TaskWithContext; reload: () =
                 .join(' · ')
             : t('tasks.detail.neverRecorded')}
         </AppText>
-        <AppText variant="caption" color="textMuted">
-          {t('tasks.detail.historyLater')}
-        </AppText>
       </InfoCard>
+
+      <View style={styles.historyHeader}>
+        <AppText variant="heading">{t('history.title')}</AppText>
+      </View>
+      {logs.length === 0 ? (
+        <AppText color="textMuted">{t('history.emptyTask')}</AppText>
+      ) : (
+        logs.map((log) => <LogRow key={log.id} log={log} />)
+      )}
     </>
   );
 }
@@ -161,6 +184,7 @@ function InfoCard({
 const styles = StyleSheet.create({
   assetLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start' },
   infoTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  historyHeader: { marginTop: spacing.sm },
   infoIcon: {
     width: 32,
     height: 32,
