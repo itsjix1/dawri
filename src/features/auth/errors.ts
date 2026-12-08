@@ -30,6 +30,11 @@ export function authErrorMessage(error: unknown, t: TFunction): string {
   if (code === 'email_not_confirmed' || message.includes('not confirmed')) {
     return t('auth.errors.emailNotConfirmed');
   }
+  if (code === 'identity_already_exists') return t('auth.errors.googleAlreadyLinked');
+  if (code === 'timeout') return t('auth.errors.timeout');
+  if (code === 'no_code' || code === 'bad_oauth_state' || code === 'flow_state_not_found' || code === 'flow_state_expired') {
+    return t('auth.errors.googleRetry');
+  }
   if (isAccountConflict(error)) {
     return t('auth.errors.userExists');
   }

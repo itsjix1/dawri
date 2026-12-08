@@ -36,7 +36,10 @@
       "tooManyRequests": "Too many attempts. Please wait a few minutes and try again.",
       "emailNotAllowed": "We can't send email to this address yet. Please try another email or use Google.",
       "guestDisabled": "Guest mode is turned off on the server. Sign in or create an account to continue.",
-      "linkingDisabled": "Adding an account is turned off on the server. Please try again later."
+      "linkingDisabled": "Adding an account is turned off on the server. Please try again later.",
+      "googleAlreadyLinked": "This Google account already has its own Dawri account. Sign in with it instead, or use a different Google account.",
+      "timeout": "Sign-in took too long. Check your connection and try again.",
+      "googleRetry": "Google sign-in didn't finish. Please try again."
     },
     "or": "or",
     "continueWithGoogle": "Continue with Google"

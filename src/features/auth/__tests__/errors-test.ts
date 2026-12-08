@@ -34,3 +34,11 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage(null, t)).toBe('common.error');
   });
 });
+
+describe('Google redirect errors', () => {
+  it('explains each failure', () => {
+    expect(authErrorMessage({ code: 'identity_already_exists' }, t)).toBe('auth.errors.googleAlreadyLinked');
+    expect(authErrorMessage({ code: 'timeout' }, t)).toBe('auth.errors.timeout');
+    expect(authErrorMessage({ code: 'flow_state_expired' }, t)).toBe('auth.errors.googleRetry');
+  });
+});

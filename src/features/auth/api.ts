@@ -6,33 +6,22 @@ import { run } from '@/lib/request';
 import { storage, StorageKeys } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 
+import { callbackParams, readCallback, withTimeout } from './callback';
 import { OAUTH_CALLBACK_PATH } from './constants';
+
+
+/** How long we wait for Supabase to turn the one-time code into a session. */
+const EXCHANGE_TIMEOUT_MS = 20_000;
 
 /**
  * The URL Supabase redirects to after Google sign-in or an email link. It must be in
  * Supabase's "Redirect URLs" allow list.
- *   Expo Go:     exp://192.168.1.20:8081/--/auth/callback  (changes with your Wi-Fi IP)
+ *   Expo Go:     exp://192.168.0.102:8082/--/auth/callback  (IP and port change!)
+ *   Allow list:  exp://** and dawri://**  (Authentication → URL Configuration)
  *   APK / build: dawri://auth/callback
  */
 export function getOAuthRedirectUrl(): string {
   return Linking.createURL(OAUTH_CALLBACK_PATH);
-}
-
-/** Reads `a=1&b=2` into an object. Used for both `?query` and `#fragment`. */
-function parseParams(part: string | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (!part) return out;
-  for (const pair of part.split('&')) {
-    const [key, value = ''] = pair.split('=');
-    if (key) out[decodeURIComponent(key)] = decodeURIComponent(value.replace(/\+/g, ' '));
-  }
-  return out;
-}
-
-/** All `?query` and `#fragment` values of a callback URL. */
-export function callbackParams(url: string): Record<string, string> {
-  const [beforeHash, fragment] = url.split('#');
-  return { ...parseParams(fragment), ...parseParams(beforeHash.split('?')[1]) };
 }
 
 /** An error with a Supabase-style `code` (e.g. `identity_already_exists`). */
@@ -60,26 +49,36 @@ export function isBrowserFlowActive(): boolean {
  * 2. The user picks a Google account. Google → Supabase → back to `redirectTo?code=...`.
  * 3. Exchange the one-time code (plus the verifier) for a session.
  * Returns false if the user closed the browser.
+ *
+ * If the browser keeps loading after choosing an account, Supabase did not accept
+ * `redirectTo` and sent the browser to its "Site URL" instead, which the phone
+ * cannot open. Add `exp://**` (Expo Go) and `dawri://**` (APK) to Supabase →
+ * Authentication → URL Configuration → Redirect URLs. See RELEASE_CHECKLIST.md.
  */
 async function runBrowserFlow(getUrl: (redirectTo: string) => Promise<string>): Promise<boolean> {
   const redirectTo = getOAuthRedirectUrl();
+  if (__DEV__) {
+    // Handy while developing: this exact URL must match the Redirect URLs allow list.
+    console.info('[auth] Google redirect URL:', redirectTo);
+  }
   const url = await getUrl(redirectTo);
 
   browserFlowActive = true;
   try {
     const result = await WebBrowser.openAuthSessionAsync(url, redirectTo);
-    if (result.type !== 'success') return false; // cancelled or dismissed
+    // cancel / dismiss: the user closed the browser (or pressed back).
+    if (result.type !== 'success') return false;
 
-    const params = callbackParams(result.url);
-    if (params.error || params.error_code) {
-      throw new AuthFlowError(
-        params.error_description || params.error || params.error_code,
-        params.error_code || params.error || '',
-      );
-    }
-    if (!params.code) throw new Error('No authorization code returned');
+    const callback = readCallback(result.url);
+    // "access_denied": the user pressed Cancel on Google's page. Treat like closing it.
+    if (callback.kind === 'error' && callback.code === 'access_denied') return false;
+    if (callback.kind === 'error') throw new AuthFlowError(callback.message, callback.code);
 
-    const { error } = await supabase.auth.exchangeCodeForSession(params.code);
+    const { error } = await withTimeout(
+      supabase.auth.exchangeCodeForSession(callback.code),
+      EXCHANGE_TIMEOUT_MS,
+      () => new AuthFlowError('Sign-in timed out', 'timeout'),
+    );
     if (error) throw error;
     return true;
   } finally {
@@ -195,5 +194,5 @@ export async function handleAuthCallbackUrl(url: string): Promise<void> {
   const { error } = await supabase.auth.exchangeCodeForSession(params.code);
   // The email is already confirmed on the server when the link opens; a failed
   // exchange (old link, other device) only means we keep the current session.
-  if (error) console.warn('Email link code not used', error.message);
+  if (error && __DEV__) console.info('[auth] Email link code not used:', error.message);
 }
