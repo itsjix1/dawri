@@ -82,9 +82,9 @@ export function SpendingCard({ summary }: { summary: SpendingSummary }) {
 
 const styles = StyleSheet.create({
   totals: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
-  total: { flex: 1, minWidth: 120, gap: 2 },
-  chart: { flexDirection: 'row', gap: 4, marginTop: spacing.sm },
-  column: { flex: 1, alignItems: 'center', gap: 4 },
+  total: { flex: 1, minWidth: 120, gap: spacing.xxs },
+  chart: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
+  column: { flex: 1, alignItems: 'center', gap: spacing.xs },
   track: {
     width: '100%',
     height: CHART_HEIGHT,

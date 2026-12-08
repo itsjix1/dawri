@@ -24,6 +24,7 @@ import { onDataChanged } from '@/lib/data-events';
 import { storage, StorageKeys } from '@/lib/storage';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
+import { logHandled } from '@/lib/log';
 
 type RemindersContextValue = {
   /** The user's choice (saved on the phone). Reminders also need the OS permission. */
@@ -71,7 +72,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       const { enabled: on, permission: perm, t: tr, language: lang } = latest.current;
       if (!perm) return; // not known yet: a sync follows once it is
       const job = on && perm.state === 'granted' ? syncReminders(tr, lang) : cancelReminders();
-      job.catch((e) => console.warn('Could not update reminders', e));
+      job.catch((e) => logHandled('Could not update reminders', e));
     }, SYNC_DELAY_MS);
   }, []);
 
@@ -79,7 +80,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   // been changed in the phone's settings).
   useEffect(() => {
     const refresh = () => {
-      getPermission().then(setPermission, (e) => console.warn('Permission check failed', e));
+      getPermission().then(setPermission, (e) => logHandled('Permission check failed', e));
     };
     refresh();
     const sub = AppState.addEventListener('change', (state) => {
@@ -156,12 +157,12 @@ export function RemindersProvider({ children }: PropsWithChildren) {
           {
             text: t('reminders.ask.turnOn'),
             onPress: () => {
-              requestPermission(t).then(setPermission, (e) => console.warn('Permission request failed', e));
+              requestPermission(t).then(setPermission, (e) => logHandled('Permission request failed', e));
             },
           },
         ]);
       })
-      .catch((e) => console.warn('Permission check failed', e));
+      .catch((e) => logHandled('Permission check failed', e));
   }, [t]);
 
   return (

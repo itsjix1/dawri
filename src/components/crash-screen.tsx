@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import i18n, { isRTLLanguage, type Language } from '@/i18n';
 import { darkColors } from '@/theme/colors';
 import { radius, spacing, typography } from '@/theme';
+import { logHandled } from '@/lib/log';
 
 /**
  * Shown instead of a crashed screen (Expo Router's ErrorBoundary). It may render
@@ -23,7 +24,7 @@ export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     // If the crash happened during start-up, the splash screen would otherwise stay up.
     void SplashScreen.hideAsync();
-    if (__DEV__) console.error('Screen crashed:', error);
+    logHandled('Screen crashed', error);
   }, [error]);
 
   const restart = async () => {

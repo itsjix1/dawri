@@ -20,7 +20,7 @@ export default function AdminBookingsScreen() {
   const query = useQuery(`admin:bookings:${filter}`, () => listAllBookings(filter));
   useLiveReload([{ table: 'bookings' }], query.reload);
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} onRefresh={query.reload}>
       <ChoiceChips
         accessibilityLabel={t('admin.bookings.filter')}
         options={FILTERS.map((f) => ({ value: f, label: t(`admin.bookings.filters.${f}`) }))}

@@ -21,7 +21,7 @@ export default function AdminServicesScreen() {
   const query = useQuery('admin:services', listAllServices);
   const add = () => router.push({ pathname: '/admin/service/[id]', params: { id: 'new' } });
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} onRefresh={query.reload}>
       <Button title={t('admin.services.add')} variant="secondary" onPress={add} />
       <QueryBoundary query={query}>
         {(services) =>

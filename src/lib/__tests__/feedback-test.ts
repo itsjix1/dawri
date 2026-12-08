@@ -29,7 +29,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  jest.spyOn(console, 'info').mockImplementation(() => undefined);
   unloadFeedbackSounds();
   setFeedbackPrefs({ sounds: true, vibration: true });
 });
@@ -83,7 +83,7 @@ it('never throws when audio or haptics fail', async () => {
   created.seekTo.mockRejectedValueOnce(new Error('released'));
   expect(() => playFeedback('created')).not.toThrow();
   await flush();
-  expect(console.warn).toHaveBeenCalled();
+  expect(console.info).toHaveBeenCalled(); // logged quietly, no warning box
 });
 
 it('works before the sounds are loaded (haptic only)', () => {

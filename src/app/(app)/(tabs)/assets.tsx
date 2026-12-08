@@ -20,7 +20,7 @@ export default function AssetsScreen() {
   });
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} onRefresh={query.reload}>
       <QueryBoundary query={query}>
         {({ assets, tasks }) => {
           if (assets.length === 0) {

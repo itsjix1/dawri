@@ -1,5 +1,6 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import { logHandled } from './log';
 
 /**
  * Sound + vibration for a few meaningful moments only (never on ordinary taps):
@@ -43,7 +44,7 @@ export async function loadFeedbackSounds(): Promise<void> {
   try {
     await setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' });
   } catch (e) {
-    console.warn('Audio mode not set', e);
+    logHandled('Audio mode not set', e);
   }
   for (const cue of Object.keys(SOURCES) as FeedbackCue[]) {
     if (players[cue]) continue;
@@ -52,7 +53,7 @@ export async function loadFeedbackSounds(): Promise<void> {
       player.volume = VOLUME;
       players[cue] = player;
     } catch (e) {
-      console.warn(`Sound "${cue}" not loaded`, e);
+      logHandled(`Sound "${cue}" not loaded`, e);
     }
   }
 }
@@ -72,7 +73,7 @@ export function unloadFeedbackSounds(): void {
 /** Plays the sound and vibration for a moment, if the user has them switched on. */
 export function playFeedback(cue: FeedbackCue): void {
   if (prefs.vibration) {
-    HAPTICS[cue]().catch((e) => console.warn('Haptics failed', e));
+    HAPTICS[cue]().catch((e) => logHandled('Haptics failed', e));
   }
   if (prefs.sounds) {
     const player = players[cue];
@@ -82,9 +83,9 @@ export function playFeedback(cue: FeedbackCue): void {
       player
         .seekTo(0)
         .then(() => player.play())
-        .catch((e) => console.warn(`Sound "${cue}" failed`, e));
+        .catch((e) => logHandled(`Sound "${cue}" failed`, e));
     } catch (e) {
-      console.warn(`Sound "${cue}" failed`, e);
+      logHandled(`Sound "${cue}" failed`, e);
     }
   }
 }

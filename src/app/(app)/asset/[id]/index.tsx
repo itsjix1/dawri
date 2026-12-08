@@ -38,7 +38,7 @@ export default function AssetDetailScreen() {
   });
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} onRefresh={query.reload}>
       <Stack.Screen options={{ title: query.data?.asset.name ?? '' }} />
       <QueryBoundary query={query}>{(data) => <AssetDetail {...data} />}</QueryBoundary>
     </Screen>

@@ -45,7 +45,7 @@ export default function BookingDetailScreen() {
     query.reload,
   );
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} onRefresh={query.reload}>
       <QueryBoundary query={query}>
         {(booking) => <BookingDetail booking={booking} reload={query.reload} />}
       </QueryBoundary>

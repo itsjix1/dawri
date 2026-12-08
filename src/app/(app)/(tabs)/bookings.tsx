@@ -37,7 +37,7 @@ export default function BookingsScreen() {
   }
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} onRefresh={query.reload}>
       <QueryBoundary query={query}>
         {(bookings) => {
           if (bookings.length === 0) {

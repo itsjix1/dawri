@@ -19,7 +19,7 @@ export default function AdminTemplatesScreen() {
   const { language } = useLanguage();
   const query = useQuery('admin:templates', listAllTemplates);
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} onRefresh={query.reload}>
       <AppText color="textMuted">{t('admin.templates.intro')}</AppText>
       <QueryBoundary query={query}>
         {(templates) =>

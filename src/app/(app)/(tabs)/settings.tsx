@@ -23,6 +23,7 @@ import { useFeedback } from '@/providers/feedback-provider';
 import { useReminders } from '@/providers/reminders-provider';
 import { THEME_MODES, useThemeMode } from '@/providers/theme-provider';
 import { radius, spacing, useTheme } from '@/theme';
+import { logHandled } from '@/lib/log';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -143,7 +144,7 @@ export default function SettingsScreen() {
         // Also remember the choice on the server (useful for future server-sent reminders).
         onChanged={(lang) => {
           updateProfile({ preferred_language: lang }).catch((e) =>
-            console.warn('Could not save language', e),
+            logHandled('Could not save language', e),
           );
         }}
       />

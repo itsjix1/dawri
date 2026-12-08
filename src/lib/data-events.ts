@@ -1,3 +1,4 @@
+import { logHandled } from './log';
 /**
  * A tiny "something changed" signal. api.ts functions call emitDataChanged() after
  * they change tasks or assets; listeners (e.g. the reminder scheduler) react to it.
@@ -19,7 +20,7 @@ export function emitDataChanged(): void {
     try {
       listener();
     } catch (e) {
-      console.warn('data-changed listener failed', e);
+      logHandled('data-changed listener failed', e);
     }
   }
 }

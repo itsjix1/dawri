@@ -28,7 +28,7 @@ export default function AdminScreen() {
   const go = (href: Href) => () => router.push(href);
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} onRefresh={query.reload}>
       <AppText color="textMuted">{t('admin.intro')}</AppText>
       <QueryBoundary query={query}>
         {(counts) => (

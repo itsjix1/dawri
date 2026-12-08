@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 const STARS = [1, 2, 3, 4, 5];
 
@@ -59,5 +59,5 @@ export function StarRating({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 4 },
+  row: { flexDirection: 'row', gap: spacing.xs },
 });

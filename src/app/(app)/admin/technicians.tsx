@@ -25,7 +25,7 @@ export default function AdminTechniciansScreen() {
   const { language } = useLanguage();
   const query = useQuery('admin:technicians', listTechnicians);
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} onRefresh={query.reload}>
       <AddTechnician onAdded={(id) => router.push({ pathname: '/admin/technician/[id]', params: { id } })} />
       <QueryBoundary query={query}>
         {(technicians) =>

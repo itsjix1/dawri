@@ -44,5 +44,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
   },
-  text: { flex: 1, gap: 2 },
+  text: { flex: 1, gap: spacing.xxs },
 });

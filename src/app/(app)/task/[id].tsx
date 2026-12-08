@@ -37,7 +37,7 @@ export default function TaskDetailScreen() {
     return { task, logs, openBooking };
   });
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} onRefresh={query.reload}>
       <QueryBoundary query={query}>
         {({ task, logs, openBooking }) => (
           <TaskDetail task={task} logs={logs} openBooking={openBooking} reload={query.reload} />

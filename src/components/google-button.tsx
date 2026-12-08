@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingStart: spacing.md,
     paddingEnd: spacing.md,
-    gap: 14,
+    gap: spacing.md,
   },
   dim: { opacity: 0.85 },
   logo: { width: 24, height: 24 },

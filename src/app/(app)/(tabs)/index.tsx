@@ -65,7 +65,7 @@ export default function HomeScreen() {
   const name = profile.full_name.split(' ')[0];
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} onRefresh={dashboard.reload}>
       <View style={styles.header}>
         <AppText variant="display">
           {name ? t('home.greeting', { name }) : t('home.greetingNoName')}
@@ -182,5 +182,5 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: spacing.xs, borderRadius: radius.lg },
   sectionTitle: { marginTop: spacing.sm },
   spent: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  flex: { flex: 1, gap: 2 },
+  flex: { flex: 1, gap: spacing.xxs },
 });

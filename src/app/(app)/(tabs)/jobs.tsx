@@ -44,7 +44,7 @@ export default function JobsScreen() {
   if (profile && !isTechnician) return <Redirect href="/" />;
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} onRefresh={query.reload}>
       <QueryBoundary query={query}>{({ jobs, rating }) => (
           <>
             <RatingSummary rating={rating} />

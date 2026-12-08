@@ -21,6 +21,7 @@ import type { Profile, ProfileUpdate } from '@/features/profile/types';
 import type { Language } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/providers/language-provider';
+import { logHandled } from '@/lib/log';
 
 type SignUpInput = { email: string; password: string; fullName: string; language: Language };
 
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     startingGuest.current = true;
     startGuestSession(language)
       .catch((e) => {
-        console.warn('Could not start guest session', e);
+        logHandled('Could not start guest session', e);
         setGuestError(e ?? new Error('Guest sign-in failed'));
       })
       .finally(() => {
@@ -129,7 +130,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       })
       .catch((e) => {
         if (cancelled) return;
-        console.warn('Could not load profile', e);
+        logHandled('Could not load profile', e);
         setFailure({ userId, attempt, error: e });
       });
     return () => {

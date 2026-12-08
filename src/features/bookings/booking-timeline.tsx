@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   rail: { alignItems: 'center', width: 28 },
   dot: { width: 28, height: 28, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   line: { width: 2, flex: 1, minHeight: spacing.md },
-  text: { flex: 1, gap: 2, paddingBottom: spacing.md },
+  text: { flex: 1, gap: spacing.xxs, paddingBottom: spacing.md },
 });
