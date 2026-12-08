@@ -32,7 +32,11 @@
       "invalidCredentials": "Email or password is incorrect",
       "emailNotConfirmed": "Please confirm your email first",
       "userExists": "An account with this email already exists",
-      "network": "No connection. Check your internet and try again."
+      "network": "No connection. Check your internet and try again.",
+      "tooManyRequests": "Too many attempts. Please wait a few minutes and try again.",
+      "emailNotAllowed": "We can't send email to this address yet. Please try another email or use Google.",
+      "guestDisabled": "Guest mode is turned off on the server. Sign in or create an account to continue.",
+      "linkingDisabled": "Adding an account is turned off on the server. Please try again later."
     },
     "or": "or",
     "continueWithGoogle": "Continue with Google"
@@ -230,6 +234,69 @@
       "title": "Delete this asset?",
       "message": "\"{{name}}\" and its whole schedule will be deleted. This can't be undone.",
       "confirm": "Delete"
+    }
+  },
+  "guest": {
+    "label": "Guest",
+    "createAccount": "Create account",
+    "card": {
+      "title": "You're using Dawri as a guest",
+      "message": "Create an account to back up your data and use it on other devices."
+    },
+    "pendingPassword": {
+      "title": "Finish creating your account",
+      "message": "Your email is added. Choose a password so you can sign in on other devices.",
+      "button": "Choose a password"
+    },
+    "startError": {
+      "title": "Couldn't start Dawri"
+    },
+    "signInWarning": {
+      "title": "Your guest data stays with the guest",
+      "message": "Signing in to another account opens that account's data. The assets and tasks you added as a guest will NOT come along and will be lost. To keep them, create an account instead."
+    },
+    "switchConfirm": {
+      "title": "Leave guest mode?",
+      "message": "Your guest assets and tasks will not be moved to the other account, and you won't be able to get them back.",
+      "confirm": "Switch account"
+    },
+    "signOutConfirm": {
+      "title": "Sign out of guest mode?",
+      "message": "You don't have an account yet, so your assets and tasks will be lost for good. Create an account first to keep them.",
+      "confirm": "Sign out and lose data"
+    },
+    "upgrade": {
+      "title": "Keep your data safe",
+      "message": "Your assets and tasks stay exactly as they are. You'll be able to sign in on any phone.",
+      "continueEmail": "Continue with email"
+    },
+    "conflict": {
+      "title": {
+        "email": "This email already has a Dawri account",
+        "google": "This Google account is already used by Dawri"
+      },
+      "message": "We can't join two accounts together. Nothing was changed: your guest data is safe on this phone.",
+      "options": "You can use a different email or Google account here, or sign in to the existing account (your guest data will not be moved there).",
+      "signIn": "Sign in to the existing account"
+    },
+    "verify": {
+      "title": "Check your email",
+      "message": "We sent a confirmation link to {{email}}. Open it on this phone, then come back here.",
+      "done": "I've opened the link",
+      "notYet": "Not confirmed yet. Open the link in the email (check Spam too), then try again.",
+      "resend": "Send the link again",
+      "resent": "Sent. Check your inbox.",
+      "changeEmail": "Use a different email"
+    },
+    "password": {
+      "title": "Email confirmed",
+      "message": "{{email}} is now your account. Choose a password to sign in on other devices.",
+      "save": "Save password"
+    },
+    "done": {
+      "title": "Your account is ready",
+      "message": "Your assets and tasks are backed up. Sign in with the same account on any phone to see them.",
+      "button": "Done"
     }
   }
 }

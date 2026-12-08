@@ -25,6 +25,31 @@ and lets them book a trusted technician at a fixed, pre-announced price.
 Everyone signs up as a `customer`. Only an admin can change someone's role,
 which the database enforces. Users cannot promote themselves.
 
+### 1.1 Guest mode (optional sign-in)
+
+The app opens straight to Home. With no session it silently calls Supabase
+`signInAnonymously()`, so a guest is a real auth user (`is_anonymous = true`, role
+`customer`, no email or name). Every RLS rule (`owner_id = auth.uid()`) works the same.
+
+- **Guests can:** add/edit/delete assets, see the schedule, mark tasks done, change settings.
+- **Later features that need a real identity** (booking a technician, rating) ask the
+  guest to create an account at that moment. In the database, add a *restrictive*
+  policy with `not public.is_guest()` on those tables (see migration 20261211000001).
+- **Upgrading keeps the data.** "Create account" adds an identity to the *same* user:
+  Google → `linkIdentity()`; email → `updateUser({ email })`, confirm the link, then
+  `updateUser({ password })`. Afterwards `sync_profile_from_account()` fills an empty
+  name/photo. If the email or Google account already belongs to another user
+  (`email_exists` / `identity_already_exists`), we explain it and change nothing:
+  accounts cannot be merged.
+- **Limits:** guest data lives only on that phone's session. Signing out, uninstalling the
+  app or clearing its data loses it (the app warns before signing out or switching to
+  another account). Guests cannot sign in on a second phone. Supabase limits new guest
+  sessions to 30 per hour per IP, and never deletes old guests: clean them up with the
+  SQL at the end of migration 20261211000001.
+- **Dashboard settings:** Authentication → Sign In / Providers → "Allow anonymous
+  sign-ins" ON and "Allow manual linking" ON. Before release, add CAPTCHA
+  (Turnstile) to anonymous sign-ins to stop abuse.
+
 ---
 
 ## 2. Database schema (all phases)
@@ -260,6 +285,8 @@ RLS is turned on for **every** table. The rules use these helper functions
 - `auth.uid()`: the logged-in user's id (built into Supabase).
 - `public.is_admin()`: true if the caller's profile role is `admin`.
 - `public.owns_asset(asset_id)`: true if the caller owns that asset.
+- `public.is_guest()`: true if the caller is an anonymous (guest) user. Use it in
+  restrictive policies for account-only features (§1.1).
 
 | Table                    | SELECT                                                                | INSERT                         | UPDATE                                    | DELETE           |
 | ------------------------ | --------------------------------------------------------------------- | ------------------------------ | ----------------------------------------- | ---------------- |

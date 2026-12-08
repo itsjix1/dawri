@@ -1,18 +1,26 @@
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
 
-import { signInWithGoogle as signInWithGoogleApi } from '@/features/auth/api';
+import {
+  handleAuthCallbackUrl,
+  isGuestUser,
+  signInWithGoogle as signInWithGoogleApi,
+  startGuestSession,
+} from '@/features/auth/api';
 import { loadOwnProfile, updateProfile as updateProfileApi } from '@/features/profile/api';
 import type { Profile, ProfileUpdate } from '@/features/profile/types';
 import type { Language } from '@/i18n';
 import { supabase } from '@/lib/supabase';
+import { useLanguage } from '@/providers/language-provider';
 
 type SignUpInput = { email: string; password: string; fullName: string; language: Language };
 
@@ -20,8 +28,14 @@ type SignUpInput = { email: string; password: string; fullName: string; language
 export type ProfileStatus = 'loading' | 'ready' | 'error';
 
 type AuthContextValue = {
-  /** null = logged out */
+  /** null only for a moment at first launch / after sign-out, while a guest session starts */
   session: Session | null;
+  /** true = using the app without an account (Supabase anonymous user) */
+  isGuest: boolean;
+  /** Why the guest session could not start (e.g. no internet), or null */
+  guestError: unknown;
+  /** Try starting the guest session again after `guestError` */
+  retryGuest: () => void;
   profile: Profile | null;
   profileStatus: ProfileStatus;
   /** The last error from loading the profile (only when profileStatus is 'error'). */
@@ -46,6 +60,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [loadedProfile, setProfile] = useState<Profile | null>(null);
   const [initializing, setInitializing] = useState(true);
+  const { language } = useLanguage();
 
   const userId = session?.user.id ?? null;
   // Only expose a profile that belongs to the current user (hides stale data after sign-out).
@@ -63,6 +78,33 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSession(newSession);
     });
     return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // Guest mode: with no session (first launch, or after signing out), silently create
+  // an anonymous one so the app opens straight to Home and RLS keeps working.
+  const [guestError, setGuestError] = useState<unknown>(null);
+  const startingGuest = useRef(false);
+  useEffect(() => {
+    if (initializing || session || guestError || startingGuest.current) return;
+    startingGuest.current = true;
+    startGuestSession(language)
+      .catch((e) => {
+        console.warn('Could not start guest session', e);
+        setGuestError(e ?? new Error('Guest sign-in failed'));
+      })
+      .finally(() => {
+        startingGuest.current = false;
+      });
+  }, [initializing, session, guestError, language]);
+  const retryGuest = useCallback(() => setGuestError(null), []);
+
+  // Email links (e.g. "confirm your new email") open the app at auth/callback?code=...
+  useEffect(() => {
+    void Linking.getInitialURL().then((url) => {
+      if (url) void handleAuthCallbackUrl(url);
+    });
+    const sub = Linking.addEventListener('url', ({ url }) => void handleAuthCallbackUrl(url));
+    return () => sub.remove();
   }, []);
 
   // Every retry bumps `attempt`, which re-runs the loading effect below.
@@ -136,6 +178,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     <AuthContext.Provider
       value={{
         session,
+        isGuest: isGuestUser(session?.user),
+        guestError: session ? null : guestError,
+        retryGuest,
         profile,
         profileStatus,
         profileError,

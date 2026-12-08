@@ -1,10 +1,12 @@
-import { router } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Avatar } from '@/components/avatar';
+import { Badge } from '@/components/badge';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { IconButton } from '@/components/icon-button';
@@ -12,17 +14,26 @@ import { LanguageToggle } from '@/components/language-toggle';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
 import { SegmentedControl } from '@/components/segmented-control';
+import { hasPendingPassword } from '@/features/auth/api';
+import { confirmGuestSignOut } from '@/features/auth/guest-alerts';
 import { useAuth } from '@/providers/auth-provider';
 import { THEME_MODES, useThemeMode } from '@/providers/theme-provider';
-import { spacing } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { session, profile, updateProfile, signOut } = useAuth();
+  const { session, isGuest, profile, updateProfile, signOut } = useAuth();
+  const { colors } = useTheme();
   const { mode, setMode } = useThemeMode();
   const [signingOut, setSigningOut] = useState(false);
 
   const onSignOut = async () => {
+    if (isGuest) {
+      // A guest's data cannot be recovered after signing out: always warn first.
+      const choice = await confirmGuestSignOut(t);
+      if (choice === 'createAccount') router.push('/account/create');
+      if (choice !== 'signOut') return;
+    }
     setSigningOut(true);
     try {
       await signOut();
@@ -41,8 +52,14 @@ export default function SettingsScreen() {
         <View style={styles.nameRow}>
           <Avatar name={profile?.full_name ?? ''} url={profile?.avatar_url} />
           <View style={styles.flex}>
-            <AppText variant="heading">{profile?.full_name || '—'}</AppText>
-            <AppText color="textMuted">{session?.user.email}</AppText>
+            <AppText variant="heading">
+              {profile?.full_name || (isGuest ? t('guest.label') : '—')}
+            </AppText>
+            {isGuest ? (
+              <Badge label={t('guest.label')} tone="neutral" />
+            ) : (
+              <AppText color="textMuted">{session?.user.email}</AppText>
+            )}
           </View>
           <IconButton
             icon="pencil"
@@ -53,13 +70,52 @@ export default function SettingsScreen() {
         </View>
         {profile?.phone ? <AppText color="textMuted">{profile.phone}</AppText> : null}
         {profile?.city ? <AppText color="textMuted">{profile.city}</AppText> : null}
-        <View style={styles.roleRow}>
-          <AppText variant="caption" color="textMuted">
-            {t('settings.role')}
-          </AppText>
-          {profile ? <RoleBadge role={profile.role} /> : null}
-        </View>
+        {isGuest ? null : (
+          <View style={styles.roleRow}>
+            <AppText variant="caption" color="textMuted">
+              {t('settings.role')}
+            </AppText>
+            {profile ? <RoleBadge role={profile.role} /> : null}
+          </View>
+        )}
       </Card>
+
+      {isGuest ? (
+        <Card variant="highlight">
+          <View style={[styles.cardIcon, { backgroundColor: colors.onPrimary }]}>
+            <Ionicons name="cloud-upload" size={22} color={colors.primary} />
+          </View>
+          <AppText variant="heading" color="onPrimary">
+            {t('guest.card.title')}
+          </AppText>
+          <AppText color="onPrimary">{t('guest.card.message')}</AppText>
+          <Button
+            title={t('guest.createAccount')}
+            variant="ghost"
+            onPress={() => router.push('/account/create')}
+          />
+          <View style={styles.linkRow}>
+            <AppText color="onPrimary">{t('auth.haveAccount')}</AppText>
+            <Link href="/sign-in">
+              <AppText variant="label" color="onPrimary" style={styles.underline}>
+                {t('auth.signIn')}
+              </AppText>
+            </Link>
+          </View>
+        </Card>
+      ) : hasPendingPassword(session?.user) ? (
+        <Card variant="highlight">
+          <AppText variant="heading" color="onPrimary">
+            {t('guest.pendingPassword.title')}
+          </AppText>
+          <AppText color="onPrimary">{t('guest.pendingPassword.message')}</AppText>
+          <Button
+            title={t('guest.pendingPassword.button')}
+            variant="ghost"
+            onPress={() => router.push('/account/create')}
+          />
+        </Card>
+      ) : null}
 
       <AppText variant="label" color="textMuted" style={styles.section}>
         {t('settings.language')}
@@ -99,4 +155,13 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   roleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   spacer: { flex: 1, minHeight: spacing.lg },
+  cardIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  linkRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', justifyContent: 'center' },
+  underline: { textDecorationLine: 'underline' },
 });
