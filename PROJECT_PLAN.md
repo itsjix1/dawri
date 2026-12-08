@@ -261,14 +261,11 @@ The timeline: `event` (created, assigned, rejected, accepted, on_the_way, done, 
 Demo technicians: create 3 users in the dashboard, then run
 `supabase/seed/demo_technicians.sql`.
 
-#### `ratings` — Phase 5
-| Column          | Type   | Notes                                       |
-| --------------- | ------ | ------------------------------------------- |
-| `booking_id`    | uuid FK → bookings, **unique** | one rating per booking |
-| `customer_id`   | uuid FK → profiles |                                 |
-| `technician_id` | uuid FK → technician_profiles |                      |
-| `stars`         | int 1–5 |                                            |
-| `comment`       | text   |                                             |
+#### `ratings` — Phase 5 ✅
+`booking_id` (unique), `customer_id`, `technician_id`, `stars` 1–5, `comment` (≤ 500).
+Written only by `rate_booking()` (the booking's customer, status `done`, once), which
+recalculates `technician_profiles.rating_avg` / `rating_count`. Customers can read the
+rating summary of technicians they booked.
 
 ### 2.3 Row Level Security (RLS)
 
@@ -291,10 +288,10 @@ RLS is turned on for **every** table. The rules use these helper functions
 | `maintenance_tasks`      | `owner_id = auth.uid()`; admin                                        | owner                          | owner                                     | owner            |
 | `maintenance_logs`       | `owner_id = auth.uid()`; admin                                        | functions only                 | functions only                            | functions only   |
 | `services`               | any authenticated user (active only); admin all                       | admin                          | admin                                     | admin            |
-| `technician_profiles`    | self; admin                                                           | admin (or seed script)         | admin                                     | admin            |
+| `technician_profiles`    | self; admin; customers of their bookings (rating)                    | admin (or seed script)         | admin                                     | admin            |
 | `bookings`               | customer own; assigned technician; admin                              | `create_booking()` only        | `set_booking_status()`, `reject_booking()`, `assign_booking()` only | none |
 | `booking_events`         | anyone who can see the booking                                        | functions only                 | none                                      | none             |
-| `ratings`                | any authenticated user                                                | customer of a `done` booking, once | none                                  | admin            |
+| `ratings`                | customer own; rated technician; admin                                  | `rate_booking()` only        | none                                      | none             |
 
 ---
 
@@ -360,9 +357,14 @@ supabase/migrations/       # SQL, applied in filename order
   timeline; cancel before acceptance
 - Technician (role `technician`): Jobs tab, accept / reject, on the way, done
 
-### Phase 5: Ratings, admin, polish, release
-- Ratings after `done` (1–5 stars + comment); technician average
-- Admin screens: services & prices, templates, technicians (verify, set role), assign bookings
-- Empty/loading/error states, accessibility, app icon & splash
-- README with screenshots and an architecture overview
-- EAS build: `preview` profile → installable Android APK
+### Phase 5: Ratings, admin, onboarding, polish, release prep ✅
+- Google sign-in fix: the stuck browser was the Expo Go redirect URL (IP + port change)
+  missing from Supabase's Redirect URLs → allow `exp://**` and `dawri://**`; callback
+  parsing is pure and tested; cancel, timeout and `identity_already_exists` handled
+- `ratings` (one per finished booking, `rate_booking()`), technician average in the database
+- Admin tab: bookings (assign / reassign / cancel with a reason), technicians (add by
+  email, verify, specialties, cities, areas, active), services and prices, templates
+- First-launch onboarding (language + 3 slides), then Home as a guest
+- `delete_my_account()`, privacy policy, terms, About, crash screen with Restart
+- Pull-to-refresh, quiet dev logging, spacing tokens, template leftovers removed
+- README, `eas.json` (`preview` → APK), RELEASE_CHECKLIST.md, `npm run test:db`

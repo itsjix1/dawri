@@ -67,6 +67,8 @@ Replace `<project-ref>` below with the part before `.supabase.co` in your
 | --- | --- |
 | `redirect_uri_mismatch` from Google | Step 6 URI must match Supabase's Callback URL exactly (https, no trailing slash). |
 | "Access blocked: app has not completed verification" / not a test user | Add your Gmail in step 4, or publish the app. |
-| Browser goes to `localhost:3000` after picking the account | The app's redirect URL isn't allowed: check step 9. |
+| Browser **keeps loading** (or goes to `localhost:3000`) after picking the account | Supabase didn't accept the app's return address and sent the browser to the Site URL. In Expo Go the address is `exp://<your-ip>:<port>/--/auth/callback` and the IP **and port** change (8081 → 8082 when 8081 is busy). Add `exp://**` and `dawri://**` (two stars) in step 9. In development the exact URL is printed in the Metro log as `[auth] Google redirect URL`. |
+| "This Google account already has its own Dawri account" when creating an account as a guest | That Google account already signed in to Dawri before. Sign in with it instead (the guest data stays on the guest account), or pick another Google account. |
+| "Sign-in took too long" | The phone lost connection while finishing sign-in. Try again. |
 | "Unsupported provider: provider is not enabled" | Step 8 not saved. |
 | Signed in but name/picture missing | Run the migration in step 10 (only affects users created after it). |
