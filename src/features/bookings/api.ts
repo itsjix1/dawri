@@ -4,7 +4,7 @@ import { run } from '@/lib/request';
 import { supabase } from '@/lib/supabase';
 
 import { OPEN_STATUSES } from './rules';
-import type { Booking, BookingEvent, BookingInput, BookingStatus, Service } from './types';
+import type { Booking, BookingEvent, BookingInput, BookingStatus, Service, TechnicianRating } from './types';
 
 type ServiceRow = Omit<Service, 'template_ids'> & { service_templates: { template_id: string }[] };
 
@@ -71,12 +71,34 @@ export async function listJobs(technicianId: string): Promise<Booking[]> {
 /** One booking with its timeline (oldest event first). */
 export async function getBooking(id: string): Promise<Booking> {
   const booking = await run<Booking>(
-    supabase.from('bookings').select(`${BOOKING_SELECT}, events:booking_events(*)`).eq('id', id).single(),
+    supabase
+      .from('bookings')
+      .select(
+        `${BOOKING_SELECT}, events:booking_events(*), rating:ratings(stars, comment, created_at), technician:technician_profiles(rating_avg, rating_count)`,
+      )
+      .eq('id', id)
+      .single(),
   );
   const events = [...(booking.events ?? [])].sort((a: BookingEvent, b: BookingEvent) =>
     a.created_at.localeCompare(b.created_at),
   );
-  return { ...booking, events };
+  // One-to-one embeds can come back as an object or a one-item list.
+  const one = <T,>(value: T | T[] | null | undefined): T | null =>
+    Array.isArray(value) ? (value[0] ?? null) : (value ?? null);
+  return { ...booking, events, rating: one(booking.rating), technician: one(booking.technician) };
+}
+
+/** The customer rates a finished job once (1–5 stars, optional comment). */
+export async function rateBooking(id: string, stars: number, comment: string | null): Promise<void> {
+  await run(supabase.rpc('rate_booking', { p_booking_id: id, p_stars: stars, p_comment: comment }));
+}
+
+/** A technician's own rating summary (for the Jobs screen). */
+export async function getMyTechnicianRating(technicianId: string): Promise<TechnicianRating | null> {
+  const rows = await run<TechnicianRating[]>(
+    supabase.from('technician_profiles').select('rating_avg, rating_count').eq('id', technicianId).limit(1),
+  );
+  return rows[0] ?? null;
 }
 
 /** An open booking for this task, if there is one (to show "Already booked"). */

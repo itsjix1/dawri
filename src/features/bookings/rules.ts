@@ -84,6 +84,9 @@ const ERROR_KEYS: Record<string, string> = {
   SERVICE_UNAVAILABLE: 'bookings.errors.serviceUnavailable',
   INVALID_STATUS_CHANGE: 'bookings.errors.statusChanged',
   BOOKING_NOT_FOUND: 'bookings.errors.notFound',
+  ALREADY_RATED: 'ratings.errors.alreadyRated',
+  NOT_RATEABLE: 'ratings.errors.notRateable',
+  INVALID_RATING: 'ratings.errors.pickStars',
 };
 
 export function bookingErrorKey(error: unknown): string | null {

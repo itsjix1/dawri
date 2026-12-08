@@ -574,5 +574,24 @@
       "upcomingEmpty": "Nothing scheduled.",
       "finished": "Recent"
     }
+  },
+  "ratings": {
+    "title": "How did {{name}} do?",
+    "message": "Your rating helps other customers and helps us keep good technicians.",
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "What went well? What could be better?",
+    "submit": "Send rating",
+    "yourRating": "Your rating",
+    "customerRating": "Customer's rating",
+    "myRating": "My rating",
+    "none": "No ratings yet. Customers can rate you after each finished job.",
+    "count": "({{n}} ratings)",
+    "summary": "{{avg}} ({{n}} ratings)",
+    "starsLabel": "{{n}} of 5 stars",
+    "errors": {
+      "pickStars": "Tap a star to choose your rating.",
+      "alreadyRated": "You've already rated this job.",
+      "notRateable": "You can rate a job once it's done."
+    }
   }
 }

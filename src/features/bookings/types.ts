@@ -58,7 +58,14 @@ export type Booking = {
   updated_at: string;
   service: { title_ar: string; title_en: string; duration_minutes: number };
   events?: BookingEvent[];
+  /** The customer's rating of this job (detail screen only; null = not rated yet). */
+  rating?: Rating | null;
+  /** The technician's overall rating (detail screen only, when readable). */
+  technician?: TechnicianRating | null;
 };
+
+export type Rating = { stars: number; comment: string | null; created_at: string };
+export type TechnicianRating = { rating_avg: number | null; rating_count: number };
 
 export type BookingInput = {
   assetId: string;

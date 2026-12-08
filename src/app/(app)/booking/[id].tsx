@@ -11,14 +11,16 @@ import { Card } from '@/components/card';
 import { IconButton } from '@/components/icon-button';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
+import { StarRating } from '@/components/star-rating';
 import { getBooking, rejectBooking, setBookingStatus } from '@/features/bookings/api';
 import { BookingTimeline } from '@/features/bookings/booking-timeline';
 import { BOOKING_TONE, serviceTitle } from '@/features/bookings/display';
+import { RatingCard } from '@/features/bookings/rating-card';
 import { bookingErrorKey, canCustomerCancel, technicianNextStatus } from '@/features/bookings/rules';
 import type { Booking, BookingStatus } from '@/features/bookings/types';
 import { formatIQD } from '@/features/history/display';
 import { friendlyError } from '@/lib/errors';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import { useLiveReload } from '@/lib/use-live-reload';
 import { useQuery } from '@/lib/use-query';
 import { useAuth } from '@/providers/auth-provider';
@@ -36,6 +38,7 @@ export default function BookingDetailScreen() {
       ? [
           { table: 'bookings', filter: `id=eq.${id}` },
           { table: 'booking_events', filter: `booking_id=eq.${id}` },
+          { table: 'ratings', filter: `booking_id=eq.${id}` },
         ]
       : null,
     query.reload,
@@ -153,6 +156,36 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
             ) : null}
           </View>
           {otherPhone ? <AppText color="textMuted">{otherPhone}</AppText> : null}
+          {viewer === 'customer' && booking.technician?.rating_avg ? (
+            <View style={styles.row}>
+              <StarRating value={booking.technician.rating_avg} size={16} />
+              <AppText variant="caption" color="textMuted">
+                {t('ratings.summary', {
+                  avg: formatNumber(booking.technician.rating_avg, language),
+                  n: formatNumber(booking.technician.rating_count, language),
+                })}
+              </AppText>
+            </View>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {/* Rate the technician once the job is done (customers only). */}
+      {viewer === 'customer' && booking.status === 'done' && booking.technician_name ? (
+        <RatingCard
+          bookingId={booking.id}
+          technicianName={booking.technician_name}
+          rating={booking.rating ?? null}
+          onRated={reload}
+        />
+      ) : null}
+      {viewer === 'technician' && booking.rating ? (
+        <Card>
+          <AppText variant="label" color="textMuted">
+            {t('ratings.customerRating')}
+          </AppText>
+          <StarRating value={booking.rating.stars} size={22} />
+          {booking.rating.comment ? <AppText>{booking.rating.comment}</AppText> : null}
         </Card>
       ) : null}
 
