@@ -10,6 +10,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { FeedbackProvider } from '@/providers/feedback-provider';
 import { LanguageProvider } from '@/providers/language-provider';
+import { OnboardingProvider, useOnboarding } from '@/providers/onboarding-provider';
 import { ThemeModeProvider } from '@/providers/theme-provider';
 import { useTheme } from '@/theme';
 
@@ -21,9 +22,11 @@ export default function RootLayout() {
     <ThemeModeProvider>
       <LanguageProvider>
         <FeedbackProvider>
-          <AuthProvider>
-            <RootNavigator />
-          </AuthProvider>
+          <OnboardingProvider>
+            <AuthProvider>
+              <RootNavigator />
+            </AuthProvider>
+          </OnboardingProvider>
         </FeedbackProvider>
       </LanguageProvider>
     </ThemeModeProvider>
@@ -33,8 +36,10 @@ export default function RootLayout() {
 function RootNavigator() {
   const { session, isGuest, guestError, initializing } = useAuth();
   const { dark, colors } = useTheme();
+  const { onboarded } = useOnboarding();
   // No session yet and no error = a guest session is being created right now.
-  const startingGuest = !initializing && !session && !guestError;
+  // (On the first launch it starts quietly behind the welcome screens.)
+  const startingGuest = onboarded && !initializing && !session && !guestError;
 
   useEffect(() => {
     if (!initializing && !startingGuest) void SplashScreen.hideAsync();
@@ -71,10 +76,14 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false }}>
         {/* Account or guest → the app. Sign in / sign up are for guests (switching to an
             existing account) and for when a guest session could not be started. */}
-        <Stack.Protected guard={!!session}>
+        {/* First launch only: language + 3 welcome slides, then Home as a guest. */}
+        <Stack.Protected guard={!onboarded}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={onboarded && !!session}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
-        <Stack.Protected guard={!session || isGuest}>
+        <Stack.Protected guard={onboarded && (!session || isGuest)}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>

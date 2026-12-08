@@ -23,4 +23,5 @@ export const StorageKeys = {
   vibration: 'dawri.vibration',
   reminders: 'dawri.reminders',
   remindersAsked: 'dawri.remindersAsked',
+  onboarded: 'dawri.onboarded',
 } as const;

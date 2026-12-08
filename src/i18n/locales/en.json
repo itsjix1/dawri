@@ -753,5 +753,25 @@
       "notAllowed": "Only admins can do this.",
       "invalidValues": "Some values aren't allowed. Check the form."
     }
+  },
+  "onboarding": {
+    "chooseLanguage": "Choose your language",
+    "skip": "Skip",
+    "start": "Get started",
+    "progress": "Step {{step}} of {{total}}",
+    "slides": {
+      "what": {
+        "title": "Your home and car, looked after",
+        "body": "Add your home or car and Dawri builds a maintenance schedule for Iraq's climate: AC cleaning before summer, oil changes, water tanks and more."
+      },
+      "reminders": {
+        "title": "Reminders before it's late",
+        "body": "Get a notification a few days before each task is due, and keep a history of everything you've done and what it cost."
+      },
+      "booking": {
+        "title": "A technician at a fixed price",
+        "body": "Book a verified technician in a few taps. You see the price before you book, and follow the visit live."
+      }
+    }
   }
 }
