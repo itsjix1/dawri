@@ -51,9 +51,7 @@ auth.users 1─1 profiles 1─< assets 1─1 home_details
 | `app_language`        | `ar`, `en`                                                                   |
 | `asset_type`          | `home`, `car`                                                                |
 | `water_heater_type`   | `none`, `electric`, `gas`, `solar`                                           |
-| `fuel_type`           | `petrol`, `diesel`, `hybrid`, `electric`, `lpg`                              |
 | `task_trigger`        | `time`, `mileage`, `season`                                                  |
-| `task_status`         | `pending`, `completed`, `skipped`                                            |
 | `booking_status`      | `pending`, `assigned`, `accepted`, `rejected`, `on_the_way`, `done`, `cancelled` |
 
 ### 2.2 Tables
@@ -79,28 +77,28 @@ One row per user. It is created automatically by a trigger on `auth.users`.
 #### `assets` — Phase 2
 | Column       | Type         | Notes                              |
 | ------------ | ------------ | ---------------------------------- |
-| `owner_id`   | uuid FK → profiles | cascade delete               |
-| `type`       | `asset_type` |                                    |
-| `name`       | text         | e.g. "My house", "Corolla"         |
-| `archived_at`| timestamptz  | soft delete                        |
+| `owner_id`   | uuid FK → profiles | default `auth.uid()`, cascade delete |
+| `type`       | `asset_type` | cannot be changed after creation   |
+| `name`       | text         | e.g. "My house", "Corolla" (1–60 chars) |
+
+Deleting an asset deletes its details and tasks (cascade). Created together with its
+details and first tasks by `create_asset()` (one transaction).
 
 #### `home_details` — Phase 2 (1-to-1 with a `home` asset)
 | Column              | Type                | Notes             |
 | ------------------- | ------------------- | ----------------- |
-| `asset_id`          | uuid PK FK → assets | cascade           |
-| `ac_split_units`    | int                 | default 0, ≥ 0    |
-| `water_heater_type` | `water_heater_type` | default `electric`|
-| `water_tank_count`  | int                 | default 1, ≥ 0    |
-| `has_generator`     | boolean             | private generator |
-| `area`              | text                | neighbourhood/address for bookings |
+| `asset_id`          | uuid PK             | FK (`asset_id`, `asset_type`) → assets, so it can only point at a home |
+| `ac_split_units`    | int                 | 0–30              |
+| `water_heater_type` | `water_heater_type` | `none`, `electric` (default), `gas`, `solar` |
+| `has_water_tank`    | boolean             | default true      |
+| `has_ro_filter`     | boolean             | drinking-water RO filter |
 
 #### `car_details` — Phase 2 (1-to-1 with a `car` asset)
 | Column                | Type        | Notes                                   |
 | --------------------- | ----------- | --------------------------------------- |
-| `asset_id`            | uuid PK FK → assets | cascade                         |
+| `asset_id`            | uuid PK     | FK (`asset_id`, `asset_type`) → assets, cars only |
 | `make`, `model`       | text        |                                         |
-| `year`                | int         | 1980 to next year                       |
-| `fuel_type`           | `fuel_type` | default `petrol`                        |
+| `year`                | int         | 1980 to next year (app), 1980–2100 (db) |
 | `odometer_km`         | int         | current reading, ≥ 0                    |
 | `odometer_updated_at` | timestamptz |                                         |
 
@@ -126,68 +124,63 @@ History of odometer updates. A trigger copies the latest reading into
 | `is_active`        | boolean      | default true                     |
 
 #### `maintenance_templates` — Phase 2
-These are the rules that generate the schedule. Admins manage them; the app seeds a starter set.
+The rules that generate the schedule. Admins manage them (later); a starter set is seeded.
 
 | Column            | Type           | Notes                                                   |
 | ----------------- | -------------- | ------------------------------------------------------- |
-| `code`            | text unique    | e.g. `home_ac_clean_spring`                              |
+| `code`            | text unique    | e.g. `home_ac_deep_clean`                               |
 | `asset_type`      | `asset_type`   |                                                         |
-| `name_ar`, `name_en` | text        |                                                         |
-| `description_ar`, `description_en` | text |                                                   |
-| `trigger`         | `task_trigger` |                                                         |
-| `interval_days`   | int            | for `time` (e.g. 180)                                   |
-| `interval_km`     | int            | for `mileage` (e.g. 5000)                               |
-| `season_month`    | int 1–12       | for `season`: month the task must be done **before**    |
-| `lead_days`       | int            | how early it becomes "due" (default 14)                 |
-| `condition_key`   | text           | only generate if true: `has_ac`, `has_water_heater`, `has_water_tank`, `has_generator`, `is_gas_heater` |
-| `per_unit`        | boolean        | price/quantity multiplied by AC units, etc.             |
-| `service_id`      | uuid FK → services | null; the service to book for this task             |
-| `is_active`       | boolean        |                                                         |
+| `title_*`, `description_*`, `why_*` | text | AR/EN: what it is and why it matters        |
+| `trigger`         | `task_trigger` | `time`, `mileage` or `season`                         |
+| `interval_days`   | int            | `time`; on a `mileage` template = "or every N days, whichever comes first" |
+| `interval_km`     | int            | `mileage`                                               |
+| `season_month`    | int 1–12       | `season`: done **before** this month (due the last day of the previous month) |
+| `active_from_month`, `active_to_month` | int | optional window for `time` tasks (e.g. May–Sep) |
+| `lead_days`, `lead_km` | int     | how early it becomes "due soon"                         |
+| `cost_min_iqd`, `cost_max_iqd` | int | estimated cost range                               |
+| `per_unit`        | boolean        | cost × number of AC units                               |
+| `condition_key`   | text           | only for assets where true: `has_ac`, `has_water_heater`, `has_gas_heater`, `has_water_tank`, `has_ro_filter` |
+| `ask_last_done`   | boolean        | setup asks "when did you last do this?"                 |
+| `sort_order`, `is_active` |      |                                                         |
 
-The check constraint requires exactly the field that matches `trigger` to be set.
+A check constraint requires exactly the fields that match `trigger`.
 
 **Starter templates (Iraq):**
 
-| Asset | Task                               | Trigger                  |
-| ----- | ---------------------------------- | ------------------------ |
-| Home  | Clean AC split units               | season: before **April** |
-| Home  | Clean AC split units (mid-summer)  | season: before **July**  |
-| Home  | Check AC gas / refill              | season: before **May**   |
-| Home  | Service water heater               | season: before **November** |
-| Home  | Clean & disinfect water tank       | time: every 180 days     |
-| Home  | Check gas heater connections       | season: before **November** (gas heaters only) |
-| Home  | Generator oil change               | time: every 90 days (if generator) |
-| Car   | Engine oil + filter                | mileage: every 5,000 km  |
-| Car   | Air filter                         | mileage: every 10,000 km |
-| Car   | Check cooling system / coolant     | season: before **May**   |
-| Car   | Check AC system                    | season: before **May**   |
-| Car   | Check battery                      | season: before **June** (heat kills batteries) |
-| Car   | Tyre rotation & pressure           | mileage: every 10,000 km |
-| Car   | Brake pads inspection              | mileage: every 20,000 km |
-| Car   | Annual inspection                  | time: every 365 days     |
+| Asset | Task                               | Rule                                   |
+| ----- | ---------------------------------- | -------------------------------------- |
+| Home  | Deep-clean AC split units          | season: before **April** (per unit)    |
+| Home  | Clean AC filters                   | every 30 days, **May–September** only  |
+| Home  | Service water heater               | season: before **November**            |
+| Home  | Check gas heater connections       | season: before **November** (gas only) |
+| Home  | Clean & disinfect water tank       | every 180 days                         |
+| Home  | Replace RO filter cartridges       | every 120 days (if RO filter)          |
+| Home  | Check roof waterproofing           | season: before **November**            |
+| Home  | Check electrical panel             | every 365 days                         |
+| Car   | Engine oil + oil filter            | every 5,000 km **or** 180 days         |
+| Car   | Air filter + cabin filter          | every 15,000 km                        |
+| Car   | Car AC check                       | season: before **May**                 |
+| Car   | Cooling system / radiator          | season: before **May**                 |
+| Car   | Battery check                      | season: before **June**                |
+| Car   | Brakes and tyres                   | every 10,000 km                        |
 
 #### `maintenance_tasks` — Phase 2 (the generated schedule)
-Each row is one upcoming occurrence of a template for an asset. Completing a task
-logs it and creates the next occurrence.
+One row per asset + template that **rolls forward**: marking it done stores the
+last-done date/km and the next due date/km. (Full history arrives in Phase 3.)
 
 | Column              | Type          | Notes                                         |
 | ------------------- | ------------- | --------------------------------------------- |
 | `asset_id`          | uuid FK → assets | cascade                                    |
 | `owner_id`          | uuid FK → profiles | denormalised to keep RLS simple          |
-| `template_id`       | uuid FK → maintenance_templates | null for custom tasks       |
-| `title`             | text          | for custom tasks                              |
-| `due_date`          | date          | for `time` / `season`                         |
-| `due_km`            | int           | for `mileage`                                 |
-| `status`            | `task_status` | default `pending`                             |
-| `completed_at`      | timestamptz   |                                               |
+| `template_id`       | uuid FK → maintenance_templates | unique per asset            |
+| `last_done_date`, `last_done_km` | date, int | null = unknown              |
+| `next_due_date`, `next_due_km`   | date, int | at least one is set         |
 
-"Overdue", "due soon" and "upcoming" are **computed** in the app or a view
-(`maintenance_tasks_view`) from `due_date`, `due_km`, `lead_days` and the car's
-current odometer. They are not stored, so they never go stale.
-
-Auto-generation happens in a Postgres function, `generate_schedule(asset_id)`.
-An `after insert` trigger on `home_details`/`car_details` calls it, and it runs
-again when the details change.
+"Overdue", "due soon", "upcoming" and "done" are **computed** in the app
+(`src/features/maintenance/schedule.ts`, unit-tested) from the due date/km, the
+template's lead time and the car's odometer. They are not stored, so they never go stale.
+The app also calculates the due dates (same module) when an asset is created or a
+task is marked done.
 
 #### `maintenance_logs` — Phase 3 (history & cost)
 | Column         | Type        | Notes                                     |
