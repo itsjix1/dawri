@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { IconButton } from '@/components/icon-button';
 import { radius, shadow, spacing, useTheme } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -37,6 +38,25 @@ export default function TabsLayout() {
           title: t('tabs.home'),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} active="home" inactive="home-outline" />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="assets"
+        options={{
+          title: t('tabs.assets'),
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} active="layers" inactive="layers-outline" />
+          ),
+          headerRight: () => (
+            <IconButton
+              icon="add"
+              variant="primary"
+              size={40}
+              accessibilityLabel={t('assets.add')}
+              onPress={() => router.push('/asset/new')}
+              style={styles.headerButton}
+            />
           ),
         }}
       />
@@ -83,5 +103,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  headerButton: { marginEnd: spacing.md },
   label: { fontSize: 12, fontWeight: '700', marginTop: spacing.xs },
 });

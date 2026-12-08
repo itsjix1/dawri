@@ -1,28 +1,39 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
+import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
+import { LoadingState } from '@/components/loading-state';
+import { QueryBoundary } from '@/components/query-boundary';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
+import { listAssets } from '@/features/assets/api';
+import { listTasks } from '@/features/maintenance/api';
+import { todayISO } from '@/features/maintenance/dates';
+import { isDueThisMonth } from '@/features/maintenance/schedule';
+import { TaskRow } from '@/features/maintenance/task-row';
+import { sortByUrgency, withStatus } from '@/features/maintenance/task-view';
 import { errorDetail, friendlyError } from '@/lib/errors';
-import type { UserRole } from '@/features/profile/types';
+import { formatNumber } from '@/lib/format';
+import { useQuery } from '@/lib/use-query';
 import { useAuth } from '@/providers/auth-provider';
-import { radius, spacing, useTheme } from '@/theme';
+import { useLanguage } from '@/providers/language-provider';
+import { radius, spacing, useTheme, type ThemeColors } from '@/theme';
 
-const ROLE_ICON: Record<UserRole, keyof typeof Ionicons.glyphMap> = {
-  customer: 'shield-checkmark',
-  technician: 'construct',
-  admin: 'briefcase',
-};
+/** How many tasks the "Next up" list shows. */
+const NEXT_TASKS = 5;
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { profile, profileStatus, profileError, retryProfile } = useAuth();
-  const { colors } = useTheme();
+  const dashboard = useQuery('dashboard', async () => {
+    const [assets, tasks] = await Promise.all([listAssets(), listTasks()]);
+    return { assets, tasks };
+  });
 
   if (profileStatus === 'error') {
     return (
@@ -36,12 +47,10 @@ export default function HomeScreen() {
       </Screen>
     );
   }
-
-  // Only while a request is actually running (it times out after 15 s).
   if (!profile) {
     return (
       <Screen edges={[]}>
-        <ActivityIndicator color={colors.primary} accessibilityLabel={t('common.loading')} />
+        <LoadingState />
       </Screen>
     );
   }
@@ -54,33 +63,103 @@ export default function HomeScreen() {
         <AppText variant="display">
           {name ? t('home.greeting', { name }) : t('home.greetingNoName')}
         </AppText>
-        <RoleBadge role={profile.role} />
+        <AppText color="textMuted">{t('home.subtitle')}</AppText>
+        {profile.role !== 'customer' ? <RoleBadge role={profile.role} /> : null}
       </View>
 
-      {/* Each role gets its own home content; real features arrive in later phases. */}
-      <Card variant="highlight">
-        <View style={[styles.iconCircle, { backgroundColor: colors.onPrimary }]}>
-          <Ionicons name={ROLE_ICON[profile.role]} size={26} color={colors.primary} />
-        </View>
-        <AppText variant="heading" color="onPrimary">
-          {t(`home.${profile.role}.title`)}
-        </AppText>
-        <AppText color="onPrimary">{t(`home.${profile.role}.body`)}</AppText>
-      </Card>
+      <QueryBoundary query={dashboard}>
+        {({ assets, tasks }) => {
+          if (assets.length === 0) {
+            return (
+              <EmptyState
+                icon="sparkles"
+                title={t('home.empty.title')}
+                message={t('home.empty.message')}
+                actionTitle={t('assets.addFirst')}
+                onAction={() => router.push('/asset/new')}
+              />
+            );
+          }
 
-      <Badge label={t('common.comingSoon')} />
+          const today = todayISO();
+          const views = tasks.map((task) => withStatus(task, today));
+          const overdue = views.filter((v) => v.status === 'overdue').length;
+          const thisMonth = views.filter(
+            (v) => v.status !== 'overdue' && v.status !== 'done' && isDueThisMonth(v.next_due_date, today),
+          ).length;
+          const next = sortByUrgency(views.filter((v) => v.status !== 'done')).slice(0, NEXT_TASKS);
+
+          return (
+            <>
+              <View style={styles.stats}>
+                <StatCard
+                  icon="alert-circle"
+                  label={t('home.stats.overdue')}
+                  value={overdue}
+                  tone={overdue > 0 ? 'alert' : 'calm'}
+                />
+                <StatCard icon="calendar" label={t('home.stats.thisMonth')} value={thisMonth} tone="highlight" />
+              </View>
+
+              <AppText variant="heading" style={styles.sectionTitle}>
+                {t('home.nextTasks')}
+              </AppText>
+              {next.length === 0 ? (
+                <Card>
+                  <AppText color="success">{t('home.allCaughtUp')}</AppText>
+                </Card>
+              ) : (
+                next.map((task) => <TaskRow key={task.id} task={task} showAsset />)
+              )}
+            </>
+          );
+        }}
+      </QueryBoundary>
     </Screen>
   );
 }
 
+type Tone = 'alert' | 'highlight' | 'calm';
+
+const TONES: Record<Tone, { bg: keyof ThemeColors; fg: keyof ThemeColors }> = {
+  alert: { bg: 'secondary', fg: 'onSecondary' }, // coral when something is overdue
+  highlight: { bg: 'primary', fg: 'onPrimary' }, // sand
+  calm: { bg: 'surface', fg: 'text' },
+};
+
+function StatCard({
+  icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  value: number;
+  tone: Tone;
+}) {
+  const { colors } = useTheme();
+  const { language } = useLanguage();
+  const { bg, fg } = TONES[tone];
+  return (
+    <Card
+      style={[styles.stat, { backgroundColor: colors[bg] }]}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}>
+      <Ionicons name={icon} size={24} color={colors[fg]} />
+      <AppText variant="display" color={fg}>
+        {formatNumber(value, language)}
+      </AppText>
+      <AppText variant="label" color={fg}>
+        {label}
+      </AppText>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm, marginBottom: spacing.sm },
-  iconCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
+  header: { gap: spacing.xs, marginBottom: spacing.sm },
+  stats: { flexDirection: 'row', gap: spacing.md },
+  stat: { flex: 1, gap: spacing.xs, borderRadius: radius.lg },
+  sectionTitle: { marginTop: spacing.sm },
 });
