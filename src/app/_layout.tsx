@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
+import { FeedbackProvider } from '@/providers/feedback-provider';
 import { LanguageProvider } from '@/providers/language-provider';
 import { ThemeModeProvider } from '@/providers/theme-provider';
 import { useTheme } from '@/theme';
@@ -19,9 +20,11 @@ export default function RootLayout() {
   return (
     <ThemeModeProvider>
       <LanguageProvider>
-        <AuthProvider>
-          <RootNavigator />
-        </AuthProvider>
+        <FeedbackProvider>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
+        </FeedbackProvider>
       </LanguageProvider>
     </ThemeModeProvider>
   );

@@ -21,6 +21,7 @@ import { syncTasksForAsset } from '@/features/maintenance/api';
 import { parts, todayISO } from '@/features/maintenance/dates';
 import { friendlyError } from '@/lib/errors';
 import { useQuery } from '@/lib/use-query';
+import { useFeedback } from '@/providers/feedback-provider';
 import { spacing } from '@/theme';
 
 export default function EditAssetScreen() {
@@ -36,6 +37,7 @@ export default function EditAssetScreen() {
 
 function EditForm({ asset }: { asset: Asset }) {
   const { t } = useTranslation();
+  const { play } = useFeedback();
   const [form, setForm] = useState<AssetFormState>(() => formFromAsset(asset));
   const [errors, setErrors] = useState<AssetFormErrors>({});
   const [saving, setSaving] = useState(false);
@@ -63,6 +65,7 @@ function EditForm({ asset }: { asset: Asset }) {
       await syncTasksForAsset(updated);
       router.back();
     } catch (e) {
+      play('error');
       setSaveError(friendlyError(e, t));
       setSaving(false);
     }

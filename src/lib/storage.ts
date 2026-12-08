@@ -19,4 +19,6 @@ export const StorageKeys = {
   language: 'dawri.language',
   theme: 'dawri.theme',
   pendingPassword: 'dawri.pendingPassword',
+  sounds: 'dawri.sounds',
+  vibration: 'dawri.vibration',
 } as const;

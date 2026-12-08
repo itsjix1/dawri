@@ -68,7 +68,12 @@
     "editProfile": "Edit profile",
     "role": "Account type",
     "account": "Account",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "feedback": "Sound & vibration",
+    "sounds": "Sounds",
+    "soundsHint": "A short sound when you finish a task or add something. Follows your phone's silent mode.",
+    "vibration": "Vibration",
+    "vibrationHint": "A gentle buzz at the same moments."
   },
   "profile": {
     "title": "Edit profile",

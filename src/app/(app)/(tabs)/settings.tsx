@@ -14,9 +14,11 @@ import { LanguageToggle } from '@/components/language-toggle';
 import { RoleBadge } from '@/components/role-badge';
 import { Screen } from '@/components/screen';
 import { SegmentedControl } from '@/components/segmented-control';
+import { SwitchRow } from '@/components/switch-row';
 import { hasPendingPassword } from '@/features/auth/api';
 import { confirmGuestSignOut } from '@/features/auth/guest-alerts';
 import { useAuth } from '@/providers/auth-provider';
+import { useFeedback } from '@/providers/feedback-provider';
 import { THEME_MODES, useThemeMode } from '@/providers/theme-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -25,6 +27,7 @@ export default function SettingsScreen() {
   const { session, isGuest, profile, updateProfile, signOut } = useAuth();
   const { colors } = useTheme();
   const { mode, setMode } = useThemeMode();
+  const feedback = useFeedback();
   const [signingOut, setSigningOut] = useState(false);
 
   const onSignOut = async () => {
@@ -136,6 +139,26 @@ export default function SettingsScreen() {
         options={THEME_MODES.map((m) => ({ value: m, label: t(`themes.${m}`) }))}
         value={mode}
         onChange={setMode}
+      />
+
+      <AppText variant="label" color="textMuted" style={styles.section}>
+        {t('settings.feedback')}
+      </AppText>
+      <SwitchRow
+        label={t('settings.sounds')}
+        hint={t('settings.soundsHint')}
+        value={feedback.soundsOn}
+        onChange={(on) => {
+          feedback.setSoundsOn(on);
+          // Turning it on plays a sample, so the user hears what they enabled.
+          if (on) feedback.play('created');
+        }}
+      />
+      <SwitchRow
+        label={t('settings.vibration')}
+        hint={t('settings.vibrationHint')}
+        value={feedback.vibrationOn}
+        onChange={feedback.setVibrationOn}
       />
 
       <View style={styles.spacer} />

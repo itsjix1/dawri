@@ -11,6 +11,7 @@ import { TextField } from '@/components/text-field';
 import { MAX_ODOMETER_KM, parseWholeNumber } from '@/features/assets/form';
 import { friendlyError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
+import { useFeedback } from '@/providers/feedback-provider';
 import { useLanguage } from '@/providers/language-provider';
 import { spacing } from '@/theme';
 
@@ -29,6 +30,7 @@ type Props = {
 export function MarkDoneForm({ task, onCancel, onDone }: Props) {
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const { play } = useFeedback();
   const today = todayISO();
   const odometer = task.asset.car_details?.odometer_km ?? null;
   const isCar = task.asset.type === 'car';
@@ -66,8 +68,10 @@ export function MarkDoneForm({ task, onCancel, onDone }: Props) {
     setSaving(true);
     try {
       await completeTask(task, { date: doneDate, km });
+      play('success');
       onDone();
     } catch (e) {
+      play('error');
       setSaveError(friendlyError(e, t));
       setSaving(false);
     }

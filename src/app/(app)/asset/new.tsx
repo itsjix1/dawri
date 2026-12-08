@@ -33,6 +33,7 @@ import {
 import type { AssetType, MaintenanceTemplate } from '@/features/maintenance/types';
 import { errorDetail, friendlyError } from '@/lib/errors';
 import { useQuery } from '@/lib/use-query';
+import { useFeedback } from '@/providers/feedback-provider';
 import { useLanguage } from '@/providers/language-provider';
 import { radius, shadow, spacing, useTheme } from '@/theme';
 
@@ -92,6 +93,7 @@ export default function NewAssetScreen() {
 function HistoryStep({ type, form, onBack }: { type: AssetType; form: AssetFormState; onBack: () => void }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const { play } = useFeedback();
   const templates = useQuery(`templates:${type}`, () => listTemplates(type));
   const [answers, setAnswers] = useState<Record<string, LastDoneAnswer>>({});
   const [saving, setSaving] = useState(false);
@@ -105,9 +107,11 @@ function HistoryStep({ type, form, onBack }: { type: AssetType; form: AssetFormS
       const odometerKm = type === 'car' ? parseWholeNumber(form.odometerKm) : null;
       const tasks = buildInitialTasks(applicable, answers, todayISO(), odometerKm);
       const id = await createAsset(input, tasks);
+      play('created');
       // Replace the add flow with the new asset, so "back" returns to the list.
       router.replace({ pathname: '/asset/[id]', params: { id } });
     } catch (e) {
+      play('error');
       setSaveError(e);
       setSaving(false);
     }
