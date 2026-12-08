@@ -1,0 +1,75 @@
+import { Redirect, router, type Href } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+
+import { AppText } from '@/components/app-text';
+import { Badge } from '@/components/badge';
+import { QueryBoundary } from '@/components/query-boundary';
+import { Screen } from '@/components/screen';
+import { getAdminCounts } from '@/features/admin/api';
+import { AdminRow } from '@/features/admin/admin-row';
+import { formatNumber } from '@/lib/format';
+import { useLiveReload } from '@/lib/use-live-reload';
+import { useQuery } from '@/lib/use-query';
+import { useAuth } from '@/providers/auth-provider';
+import { useLanguage } from '@/providers/language-provider';
+
+/** Admins only: the four areas they manage, with live counts. */
+export default function AdminScreen() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const { profile } = useAuth();
+  const isAdmin = profile?.role === 'admin';
+  const query = useQuery('admin:counts', getAdminCounts);
+  useLiveReload(isAdmin ? [{ table: 'bookings' }] : null, query.reload);
+
+  if (profile && !isAdmin) return <Redirect href="/" />;
+
+  const n = (value: number) => formatNumber(value, language);
+  const go = (href: Href) => () => router.push(href);
+
+  return (
+    <Screen edges={[]}>
+      <AppText color="textMuted">{t('admin.intro')}</AppText>
+      <QueryBoundary query={query}>
+        {(counts) => (
+          <>
+            <AdminRow
+              icon="calendar"
+              title={t('admin.bookings.title')}
+              subtitle={t('admin.bookings.subtitle', { open: n(counts.open) })}
+              badges={
+                counts.unassigned > 0 ? (
+                  <Badge label={t('admin.bookings.unassigned', { n: n(counts.unassigned) })} tone="secondary" />
+                ) : null
+              }
+              onPress={go('/admin/bookings')}
+            />
+            <AdminRow
+              icon="people"
+              title={t('admin.technicians.title')}
+              subtitle={t('admin.technicians.subtitle')}
+              badges={
+                counts.unverified > 0 ? (
+                  <Badge label={t('admin.technicians.unverified', { n: n(counts.unverified) })} tone="secondary" />
+                ) : null
+              }
+              onPress={go('/admin/technicians')}
+            />
+            <AdminRow
+              icon="pricetags"
+              title={t('admin.services.title')}
+              subtitle={t('admin.services.subtitle', { n: n(counts.services) })}
+              onPress={go('/admin/services')}
+            />
+            <AdminRow
+              icon="construct"
+              title={t('admin.templates.title')}
+              subtitle={t('admin.templates.subtitle')}
+              onPress={go('/admin/templates')}
+            />
+          </>
+        )}
+      </QueryBoundary>
+    </Screen>
+  );
+}

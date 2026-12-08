@@ -12,11 +12,12 @@ import { IconButton } from '@/components/icon-button';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { StarRating } from '@/components/star-rating';
+import { AdminBookingActions } from '@/features/admin/admin-booking-actions';
 import { getBooking, rejectBooking, setBookingStatus } from '@/features/bookings/api';
 import { BookingTimeline } from '@/features/bookings/booking-timeline';
 import { BOOKING_TONE, serviceTitle } from '@/features/bookings/display';
 import { RatingCard } from '@/features/bookings/rating-card';
-import { bookingErrorKey, canCustomerCancel, technicianNextStatus } from '@/features/bookings/rules';
+import { bookingErrorKey, canCustomerCancel, isOpen, technicianNextStatus } from '@/features/bookings/rules';
 import type { Booking, BookingStatus } from '@/features/bookings/types';
 import { formatIQD } from '@/features/history/display';
 import { friendlyError } from '@/lib/errors';
@@ -55,11 +56,20 @@ export default function BookingDetailScreen() {
 function BookingDetail({ booking, reload }: { booking: Booking; reload: () => void }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const { play } = useFeedback();
   const [busy, setBusy] = useState<string | null>(null);
 
-  const viewer = booking.technician_id === session?.user.id ? 'technician' : 'customer';
+  const uid = session?.user.id;
+  // Who is looking decides the actions. An admin who is neither side manages the booking.
+  const viewer =
+    booking.technician_id === uid
+      ? 'technician'
+      : booking.customer_id !== uid && profile?.role === 'admin'
+        ? 'admin'
+        : 'customer';
+  // Admins see the customer's contact, like the technician.
+  const seesCustomer = viewer !== 'customer';
   const next = viewer === 'technician' ? technicianNextStatus(booking.status) : null;
 
   const run = async (action: string, job: () => Promise<void>, after?: () => void) => {
@@ -109,9 +119,9 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
     }
   };
 
-  const otherName = viewer === 'technician' ? booking.customer_name : booking.technician_name;
-  const otherPhone = viewer === 'technician' ? booking.phone : booking.technician_phone;
-  const showContact = viewer === 'technician' || ['accepted', 'on_the_way', 'done'].includes(booking.status);
+  const otherName = seesCustomer ? booking.customer_name : booking.technician_name;
+  const otherPhone = seesCustomer ? booking.phone : booking.technician_phone;
+  const showContact = seesCustomer || ['accepted', 'on_the_way', 'done'].includes(booking.status);
 
   return (
     <>
@@ -123,7 +133,7 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
             {formatIQD(booking.price_iqd, t, language)}
           </AppText>
         </View>
-        <AppText color="textMuted">{t(`bookings.statusHint.${viewer}.${booking.status}`)}</AppText>
+        <AppText color="textMuted">{t(`bookings.statusHint.${viewer === 'technician' ? 'technician' : 'customer'}.${booking.status}`)}</AppText>
       </Card>
 
       <Card>
@@ -140,7 +150,7 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
       {showContact && otherName ? (
         <Card>
           <AppText variant="label" color="textMuted">
-            {viewer === 'technician' ? t('jobs.customer') : t('bookings.technician')}
+            {seesCustomer ? t('jobs.customer') : t('bookings.technician')}
           </AppText>
           <View style={styles.row}>
             <AppText variant="heading" style={styles.flex}>
@@ -188,6 +198,17 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
           {booking.rating.comment ? <AppText>{booking.rating.comment}</AppText> : null}
         </Card>
       ) : null}
+
+      {viewer === 'admin' ? (
+        <Card>
+          <AppText variant="label" color="textMuted">
+            {t('bookings.technician')}
+          </AppText>
+          <AppText variant="heading">{booking.technician_name ?? t('admin.bookings.noTechnician')}</AppText>
+          {booking.technician_phone ? <AppText color="textMuted">{booking.technician_phone}</AppText> : null}
+        </Card>
+      ) : null}
+      {viewer === 'admin' && isOpen(booking.status) ? <AdminBookingActions booking={booking} onDone={reload} /> : null}
 
       {/* Actions for this viewer. The database checks every change again. */}
       {viewer === 'technician' && booking.status === 'assigned' ? (

@@ -1,12 +1,14 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { useAuth } from '@/providers/auth-provider';
 import { RemindersProvider } from '@/providers/reminders-provider';
 import { useTheme } from '@/theme';
 
 export default function AppLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const isAdmin = useAuth().profile?.role === 'admin';
   return (
     // Reminders live here: they need a signed-in (or guest) user's tasks.
     <RemindersProvider>
@@ -31,6 +33,16 @@ export default function AppLayout() {
         <Stack.Screen name="history/[id]" options={{ title: t('history.edit.title') }} />
         <Stack.Screen name="booking/new" options={{ title: t('bookings.new.title') }} />
         <Stack.Screen name="booking/[id]" options={{ title: t('bookings.detailTitle') }} />
+        {/* Admin screens only exist for admins (the database checks again). */}
+        <Stack.Protected guard={isAdmin}>
+          <Stack.Screen name="admin/services" options={{ title: t('admin.services.title') }} />
+          <Stack.Screen name="admin/service/[id]" options={{ title: t('admin.services.editTitle') }} />
+          <Stack.Screen name="admin/technicians" options={{ title: t('admin.technicians.title') }} />
+          <Stack.Screen name="admin/technician/[id]" options={{ title: t('admin.technicians.editTitle') }} />
+          <Stack.Screen name="admin/bookings" options={{ title: t('admin.bookings.title') }} />
+          <Stack.Screen name="admin/templates" options={{ title: t('admin.templates.title') }} />
+          <Stack.Screen name="admin/template/[id]" options={{ title: t('admin.templates.editTitle') }} />
+        </Stack.Protected>
       </Stack>
     </RemindersProvider>
   );

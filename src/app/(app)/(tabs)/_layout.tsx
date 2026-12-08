@@ -15,7 +15,8 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   // Technicians get "Jobs" instead of the customer tabs (href: null hides a tab).
-  const isTechnician = useAuth().profile?.role === 'technician';
+  const role = useAuth().profile?.role;
+  const isTechnician = role === 'technician';
   const customerOnly = isTechnician ? null : undefined;
   const bottomPad = Math.max(insets.bottom, spacing.sm);
 
@@ -83,6 +84,16 @@ export default function TabsLayout() {
           title: t('tabs.jobs'),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} active="briefcase" inactive="briefcase-outline" />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="admin"
+        options={{
+          href: role === 'admin' ? undefined : null,
+          title: t('tabs.admin'),
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} active="shield-checkmark" inactive="shield-checkmark-outline" />
           ),
         }}
       />

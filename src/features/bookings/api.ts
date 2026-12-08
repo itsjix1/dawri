@@ -43,7 +43,7 @@ export async function createBooking(input: BookingInput): Promise<string> {
   return id;
 }
 
-const BOOKING_SELECT = '*, service:services(title_ar, title_en, duration_minutes)';
+export const BOOKING_SELECT = '*, service:services(title_ar, title_en, duration_minutes)';
 
 /** The customer's bookings (newest first). */
 export async function listMyBookings(customerId: string): Promise<Booking[]> {
