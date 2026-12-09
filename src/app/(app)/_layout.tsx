@@ -47,6 +47,7 @@ export default function AppLayout() {
           <Stack.Screen name="admin/bookings" options={{ title: t('admin.bookings.title') }} />
           <Stack.Screen name="admin/applications" options={{ title: t('admin.applications.title') }} />
           <Stack.Screen name="admin/application/[id]" options={{ title: t('admin.applications.reviewTitle') }} />
+          <Stack.Screen name="admin/area-requests" options={{ title: t('admin.areaRequests.title') }} />
           <Stack.Screen name="admin/templates" options={{ title: t('admin.templates.title') }} />
           <Stack.Screen name="admin/template/[id]" options={{ title: t('admin.templates.editTitle') }} />
         </Stack.Protected>

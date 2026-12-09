@@ -790,6 +790,19 @@
       "reject": "Reject",
       "approveTitle": "Approve this request?",
       "approveMessage": "{{name}} will become a verified technician and can receive jobs."
+    },
+    "areaRequests": {
+      "title": "Area requests",
+      "subtitle": "\"Notify me\" from places without technicians",
+      "waiting": "{{n}} waiting",
+      "intro": "Customers who asked to be told when a technician works in their city. Call them once a technician covers it, then mark the group as handled.",
+      "emptyTitle": "No requests",
+      "emptyMessage": "Every customer could book a technician.",
+      "count": "{{n}} requests",
+      "areas": "Districts: {{areas}}",
+      "handle": "Mark as handled",
+      "handleTitle": "Mark as handled?",
+      "handleMessage": "Everyone waiting for {{where}} will be removed from this list. Do this after a technician covers it."
     }
   },
   "onboarding": {
@@ -989,5 +1002,14 @@
       "required": "The customer has to approve the final price first.",
       "fixedPrice": "This service has a fixed price."
     }
+  },
+  "coverage": {
+    "title": "Not available in your area yet",
+    "message": {
+      "home": "We don't have a home-maintenance technician in {{city}} yet. Tap \"Notify me\" and we'll let you know when we do.",
+      "car": "We don't have a car technician in {{city}} yet. Tap \"Notify me\" and we'll let you know when we do."
+    },
+    "notifyMe": "Notify me",
+    "saved": "Saved. We'll let you know as soon as a technician works in your area."
   }
 }

@@ -38,8 +38,12 @@ await q('book oil change in Zayouna → car tech', as(C) + `
 await q('Basra car booking → only tech.all covers Basra', as(C) + `
   select public.create_booking(${car}, null, ${svc('car_ac_check')}, ${d}, 'afternoon', 'basra', 'Ashar', 'Street 9, house 1', '07701234567', null);
   select technician_name from public.bookings where city='basra';`);
-await q('Erbil → nobody: stays pending', as(C) + `
-  select public.create_booking(${car}, null, ${svc('car_ac_check')}, ${d}, 'afternoon', 'erbil', 'Ankawa', 'Street 9, house 1', '07701234567', null);
+await q('Erbil → nobody works there: NOT_AVAILABLE', as(C) + `
+  select public.create_booking(${car}, null, ${svc('car_ac_check')}, ${d}, 'afternoon', 'erbil', 'Ankawa', 'Street 9, house 1', '07701234567', null);`, true);
+// A booking left pending (e.g. every technician declined), made directly for the next checks.
+await q('pending Erbil booking (fixture)', `reset role;
+  insert into public.bookings (customer_id, asset_id, service_id, asset_type, price_iqd, final_price_iqd, asset_label, scheduled_date, time_slot, city, area, address, phone)
+  select '${C}', ${car}, ${svc('car_ac_check')}, 'car', 30000, 30000, 'Toyota Corolla 2018', ${d}, 'afternoon', 'erbil', 'Ankawa', 'Street 9, house 1', '07701234567';
   select status, technician_id from public.bookings where city='erbil';`);
 console.log('--- visibility ---');
 await q('customer sees 4 bookings', as(C) + `select count(*) from public.bookings;`);

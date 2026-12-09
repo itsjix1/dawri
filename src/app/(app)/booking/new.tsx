@@ -29,6 +29,8 @@ import {
   type PriceView,
 } from '@/features/bookings/rules';
 import { TIME_SLOTS, type Service, type TimeSlot } from '@/features/bookings/types';
+import { isServiceAvailable } from '@/features/coverage/api';
+import { NotAvailableCard } from '@/features/coverage/not-available-card';
 import { getTask, type TaskWithContext } from '@/features/maintenance/api';
 import { todayISO, type ISODate } from '@/features/maintenance/dates';
 import { localized } from '@/features/maintenance/display';
@@ -98,6 +100,12 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
   const price = servicePriceView(service, acUnits);
   const estimated = service.pricing_type === 'estimated';
 
+  // Does any technician work on this asset type in the chosen city? (Checked again on confirm.)
+  const assetType = task.asset.type;
+  const coverage = useQuery(`coverage:${assetType}:${city}`, () => isServiceAvailable(assetType, city));
+  const [refusedCity, setRefusedCity] = useState<CityCode | null>(null);
+  const unavailable = coverage.data === false || refusedCity === city;
+
   const goToConfirm = () => {
     const found = validateDetails(details);
     setErrors(found);
@@ -128,6 +136,13 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
       // The full database error (message, code, details, hint) goes to the Metro log
       // and, in development builds, under the message on screen.
       logHandled('create_booking failed', e);
+      if ((e as { message?: string } | null)?.message?.includes('NOT_AVAILABLE')) {
+        // Nobody works there (any more): back to the address step, which offers "Notify me".
+        setRefusedCity(city);
+        setStep(3);
+        setSaving(false);
+        return;
+      }
       const key = bookingErrorKey(e);
       setSaveError({ message: key ? t(key) : friendlyError(e, t), detail: devErrorDetail(e) });
       setSaving(false);
@@ -204,6 +219,15 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
             value={city}
             onChange={setCity}
           />
+          {unavailable ? (
+            <NotAvailableCard
+              key={`${assetType}:${city}`}
+              assetType={assetType}
+              city={city}
+              area={details.area}
+              serviceId={service.id}
+            />
+          ) : null}
           <TextField
             label={t('bookings.new.area')}
             placeholder={t('bookings.new.areaPlaceholder')}
@@ -241,7 +265,7 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
             multiline
             maxLength={500}
           />
-          <Button title={t('common.next')} onPress={goToConfirm} />
+          <Button title={t('common.next')} onPress={goToConfirm} disabled={unavailable} />
           <Button title={t('common.back')} variant="ghost" onPress={() => setStep(2)} />
         </>
       ) : null}

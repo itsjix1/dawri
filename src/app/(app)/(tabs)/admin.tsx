@@ -20,7 +20,7 @@ export default function AdminScreen() {
   const { profile } = useAuth();
   const isAdmin = profile?.role === 'admin';
   const query = useQuery('admin:counts', getAdminCounts);
-  useLiveReload(isAdmin ? [{ table: 'bookings' }, { table: 'technician_applications' }] : null, query.reload);
+  useLiveReload(isAdmin ? [{ table: 'bookings' }, { table: 'technician_applications' }, { table: 'area_requests' }] : null, query.reload);
 
   if (profile && !isAdmin) return <Redirect href="/" />;
 
@@ -65,6 +65,17 @@ export default function AdminScreen() {
                 ) : null
               }
               onPress={go('/admin/technicians')}
+            />
+            <ListRow
+              icon="location"
+              title={t('admin.areaRequests.title')}
+              subtitle={t('admin.areaRequests.subtitle')}
+              badges={
+                counts.areaRequests > 0 ? (
+                  <Badge label={t('admin.areaRequests.waiting', { n: n(counts.areaRequests) })} tone="secondary" />
+                ) : null
+              }
+              onPress={go('/admin/area-requests')}
             />
             <ListRow
               icon="pricetags"

@@ -14,7 +14,7 @@ import type { ServiceValues, TechnicianValues, TemplateValues } from './forms';
 import type { AdminService, AdminTechnician, BookingFilter } from './types';
 
 // ---------------------------------------------------------------------------------- overview
-export type AdminCounts = { unassigned: number; open: number; unverified: number; services: number; applications: number };
+export type AdminCounts = { unassigned: number; open: number; unverified: number; services: number; applications: number; areaRequests: number };
 
 async function count(query: PromiseLike<{ count: number | null; error: unknown }>): Promise<number> {
   const { count: n, error } = await query;
@@ -23,7 +23,7 @@ async function count(query: PromiseLike<{ count: number | null; error: unknown }
 }
 
 export async function getAdminCounts(): Promise<AdminCounts> {
-  const [unassigned, open, unverified, services, applications] = await Promise.all([
+  const [unassigned, open, unverified, services, applications, areaRequests] = await Promise.all([
     count(supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
     count(supabase.from('bookings').select('id', { count: 'exact', head: true }).in('status', OPEN_STATUSES)),
     count(
@@ -33,8 +33,9 @@ export async function getAdminCounts(): Promise<AdminCounts> {
     count(
       supabase.from('technician_applications').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     ),
+    count(supabase.from('area_requests').select('id', { count: 'exact', head: true }).eq('status', 'open')),
   ]);
-  return { unassigned, open, unverified, services, applications };
+  return { unassigned, open, unverified, services, applications, areaRequests };
 }
 
 // ---------------------------------------------------------------------------------- services

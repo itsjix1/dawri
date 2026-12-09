@@ -22,5 +22,6 @@ await import('./logs.test.mjs');
 await import('./bookings.test.mjs');
 await import('./applications.test.mjs');
 await import('./pricing.test.mjs');
+await import('./coverage.test.mjs');
 await import('./schedule-parity.test.mjs');
 report();
