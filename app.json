@@ -10,7 +10,14 @@
     "backgroundColor": "#312C51",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "com.itsjix1.dawri"
+      "bundleIdentifier": "com.itsjix1.dawri",
+      "infoPlist": {
+        "ExpoLocalization_supportsRTL": false,
+        "CFBundleLocalizations": [
+          "en",
+          "ar"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +26,10 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.itsjix1.dawri"
+      "package": "com.itsjix1.dawri",
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "output": "static",
@@ -61,7 +71,8 @@
           "color": "#312C51"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -70,6 +81,18 @@
     "locales": {
       "ar": "./src/i18n/app-name/ar.json",
       "en": "./src/i18n/app-name/en.json"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "supportsRTL": false,
+      "eas": {
+        "projectId": "929ca3e1-6836-4b0b-ade5-fc7fc030c323"
+      }
+    },
+    "owner": "jixtm"
   }
 }
