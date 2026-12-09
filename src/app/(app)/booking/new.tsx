@@ -10,6 +10,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ChoiceChips } from '@/components/choice-chips';
 import { EmptyState } from '@/components/empty-state';
+import { FormError } from '@/components/form-error';
 import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
@@ -31,8 +32,9 @@ import { formatIQD } from '@/features/history/display';
 import { getTask, type TaskWithContext } from '@/features/maintenance/api';
 import { todayISO, type ISODate } from '@/features/maintenance/dates';
 import { localized } from '@/features/maintenance/display';
-import { friendlyError } from '@/lib/errors';
+import { devErrorDetail, friendlyError } from '@/lib/errors';
 import { formatDate, formatNumber } from '@/lib/format';
+import { logHandled } from '@/lib/log';
 import { useQuery } from '@/lib/use-query';
 import { useAuth } from '@/providers/auth-provider';
 import { useFeedback } from '@/providers/feedback-provider';
@@ -90,7 +92,7 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
   });
   const [errors, setErrors] = useState<DetailsErrors>({});
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<{ message: string; detail?: string } | null>(null);
 
   const service = services.find((s) => s.id === serviceId) ?? services[0];
   const price = servicePrice(service, acUnits);
@@ -122,8 +124,11 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
       router.replace({ pathname: '/booking/[id]', params: { id } });
     } catch (e) {
       play('error');
+      // The full database error (message, code, details, hint) goes to the Metro log
+      // and, in development builds, under the message on screen.
+      logHandled('create_booking failed', e);
       const key = bookingErrorKey(e);
-      setSaveError(key ? t(key) : friendlyError(e, t));
+      setSaveError({ message: key ? t(key) : friendlyError(e, t), detail: devErrorDetail(e) });
       setSaving(false);
     }
   };
@@ -265,11 +270,7 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
               {t('bookings.new.payNote')}
             </AppText>
           </Card>
-          {saveError ? (
-            <AppText color="danger" style={styles.center}>
-              {saveError}
-            </AppText>
-          ) : null}
+          <FormError message={saveError?.message ?? null} detail={saveError?.detail} />
           <Button title={t('bookings.new.confirm')} onPress={onConfirm} loading={saving} />
           <Button title={t('common.back')} variant="ghost" onPress={() => setStep(3)} disabled={saving} />
         </>
@@ -346,7 +347,6 @@ function SummaryRow({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; lab
 
 const styles = StyleSheet.create({
   header: { gap: spacing.xs },
-  center: { textAlign: 'center' },
   flex: { flex: 1 },
   option: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 2 },
   optionTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },

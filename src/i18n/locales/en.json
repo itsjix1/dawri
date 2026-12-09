@@ -110,7 +110,8 @@
   "errors": {
     "loadTitle": "Couldn't load this",
     "network": "Check your internet connection and try again.",
-    "generic": "Something went wrong on our side. Please try again in a moment."
+    "generic": "Something went wrong on our side. Please try again in a moment.",
+    "session": "Your sign-in has expired. Close and reopen the app, then try again."
   },
   "tasks": {
     "status": {
@@ -544,7 +545,9 @@
       "invalidDate": "Pick a day from tomorrow onwards.",
       "serviceUnavailable": "This service isn't available for this asset any more.",
       "statusChanged": "This booking has changed in the meantime. It's been refreshed.",
-      "notFound": "This booking isn't available."
+      "notFound": "This booking isn't available.",
+      "assetNotFound": "This home or car isn't in your account any more.",
+      "taskNotFound": "This task was removed. Go back and pick it again."
     }
   },
   "jobs": {

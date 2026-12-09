@@ -32,22 +32,34 @@ export async function setup() {
       console.log(expectError ? '✅ (blocked)' : '❌ FAIL', label, '→', e.message);
     }
   };
+  // Like Supabase, migrations run as a NON-superuser owner (`owner_pg` plays the
+  // `postgres` role: bypasses RLS, but has only the privileges it was granted). So a
+  // security definer function that needs a missing grant fails here too.
   await db.exec(`
     create role anon; create role authenticated;
-    create schema auth; create publication supabase_realtime;
+    create role owner_pg nosuperuser bypassrls createrole;
+    grant anon, authenticated to owner_pg;
+    create schema auth;
+    create publication supabase_realtime;
+    alter publication supabase_realtime owner to owner_pg;
     create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, is_anonymous boolean not null default false);
     create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users, provider text, identity_data jsonb, created_at timestamptz default now());
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema auth to authenticated, anon;
+    grant usage on schema auth to authenticated, anon, owner_pg;
+    grant select, insert, update, delete, trigger, references on auth.users, auth.identities to owner_pg;
     grant execute on function auth.uid() to authenticated, anon;
+    revoke all on schema public from public;
+    grant all on schema public to owner_pg;
+    grant usage on schema public to anon, authenticated;
   `);
   const dir = path.join(ROOT, 'supabase/migrations');
   for (const f of fs.readdirSync(dir).sort()) {
     checks++;
     try {
-      await db.exec(fs.readFileSync(path.join(dir, f), 'utf8'));
+      await db.exec(`set role owner_pg;\n${fs.readFileSync(path.join(dir, f), 'utf8')}\n;reset role;`);
     } catch (e) {
       failures++;
+      await db.exec('reset role;');
       console.log('❌ FAIL migration', f, '→', e.message);
     }
   }

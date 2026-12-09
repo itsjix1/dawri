@@ -74,6 +74,8 @@ describe('bookingErrorKey', () => {
   it('maps database codes to messages', () => {
     expect(bookingErrorKey({ message: 'ACCOUNT_REQUIRED' })).toBe('bookings.errors.accountRequired');
     expect(bookingErrorKey({ message: 'INVALID_STATUS_CHANGE' })).toBe('bookings.errors.statusChanged');
+    expect(bookingErrorKey({ message: 'ASSET_NOT_FOUND' })).toBe('bookings.errors.assetNotFound');
+    expect(bookingErrorKey({ message: 'TASK_NOT_FOUND' })).toBe('bookings.errors.taskNotFound');
     expect(bookingErrorKey(new Error('Network request failed'))).toBeNull();
   });
 });

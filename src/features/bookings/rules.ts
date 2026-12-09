@@ -79,6 +79,8 @@ export function technicianNextStatus(status: BookingStatus): BookingStatus | nul
 /** The database's short error codes → translation keys. */
 const ERROR_KEYS: Record<string, string> = {
   ACCOUNT_REQUIRED: 'bookings.errors.accountRequired',
+  ASSET_NOT_FOUND: 'bookings.errors.assetNotFound',
+  TASK_NOT_FOUND: 'bookings.errors.taskNotFound',
   ALREADY_BOOKED: 'bookings.errors.alreadyBooked',
   INVALID_DATE: 'bookings.errors.invalidDate',
   SERVICE_UNAVAILABLE: 'bookings.errors.serviceUnavailable',
