@@ -13,14 +13,14 @@ import { useQuery } from '@/lib/use-query';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
 
-/** Admins only: the four areas they manage, with live counts. */
+/** Admins only: the areas they manage, with live counts. */
 export default function AdminScreen() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { profile } = useAuth();
   const isAdmin = profile?.role === 'admin';
   const query = useQuery('admin:counts', getAdminCounts);
-  useLiveReload(isAdmin ? [{ table: 'bookings' }] : null, query.reload);
+  useLiveReload(isAdmin ? [{ table: 'bookings' }, { table: 'technician_applications' }] : null, query.reload);
 
   if (profile && !isAdmin) return <Redirect href="/" />;
 
@@ -43,6 +43,17 @@ export default function AdminScreen() {
                 ) : null
               }
               onPress={go('/admin/bookings')}
+            />
+            <ListRow
+              icon="person-add"
+              title={t('admin.applications.title')}
+              subtitle={t('admin.applications.subtitle')}
+              badges={
+                counts.applications > 0 ? (
+                  <Badge label={t('admin.applications.pending', { n: n(counts.applications) })} tone="secondary" />
+                ) : null
+              }
+              onPress={go('/admin/applications')}
             />
             <ListRow
               icon="people"

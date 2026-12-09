@@ -37,6 +37,7 @@ export default function AppLayout() {
         <Stack.Screen name="about" options={{ title: t('about.title') }} />
         <Stack.Screen name="legal/privacy" options={{ title: t('legal.privacy.title') }} />
         <Stack.Screen name="legal/terms" options={{ title: t('legal.terms.title') }} />
+        <Stack.Screen name="technician/apply" options={{ title: t('apply.title') }} />
         {/* Admin screens only exist for admins (the database checks again). */}
         <Stack.Protected guard={isAdmin}>
           <Stack.Screen name="admin/services" options={{ title: t('admin.services.title') }} />
@@ -44,6 +45,8 @@ export default function AppLayout() {
           <Stack.Screen name="admin/technicians" options={{ title: t('admin.technicians.title') }} />
           <Stack.Screen name="admin/technician/[id]" options={{ title: t('admin.technicians.editTitle') }} />
           <Stack.Screen name="admin/bookings" options={{ title: t('admin.bookings.title') }} />
+          <Stack.Screen name="admin/applications" options={{ title: t('admin.applications.title') }} />
+          <Stack.Screen name="admin/application/[id]" options={{ title: t('admin.applications.reviewTitle') }} />
           <Stack.Screen name="admin/templates" options={{ title: t('admin.templates.title') }} />
           <Stack.Screen name="admin/template/[id]" options={{ title: t('admin.templates.editTitle') }} />
         </Stack.Protected>

@@ -756,6 +756,25 @@
       "technicianNotFound": "This technician isn't available any more.",
       "notAllowed": "Only admins can do this.",
       "invalidValues": "Some values aren't allowed. Check the form."
+    },
+    "applications": {
+      "title": "Technician requests",
+      "subtitle": "People asking to join as technicians",
+      "pending": "{{n}} waiting",
+      "filters": {
+        "pending": "Waiting",
+        "all": "All"
+      },
+      "emptyTitle": "No requests",
+      "emptyMessage": "New \"Join as a technician\" requests appear here.",
+      "reviewTitle": "Review request",
+      "approveHint": "Approving makes this person a verified technician straight away. Rejecting needs a reason; they will see it.",
+      "note": "Note to the applicant",
+      "notePlaceholder": "A welcome message, or why it isn't approved",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve this request?",
+      "approveMessage": "{{name}} will become a verified technician and can receive jobs."
     }
   },
   "onboarding": {
@@ -884,6 +903,45 @@
           "body": "We may update these terms. If we make important changes, we'll show them in the app. Using Dawri after that means you accept them."
         }
       }
+    }
+  },
+  "apply": {
+    "section": "Work with us",
+    "title": "Join as a technician",
+    "rowSubtitle": "Get maintenance jobs in your area",
+    "intro": "Tell us what you do and where you work. An admin reviews every request; once approved you start getting jobs in the app.",
+    "specialties": "What do you work on?",
+    "areas": "Districts you cover (optional)",
+    "years": "Years of experience",
+    "experience": "About your experience (optional)",
+    "experiencePlaceholder": "e.g. 6 years servicing split ACs and water heaters",
+    "submit": "Send request",
+    "yearsValue": "{{n}} years of experience",
+    "sentOn": "Sent on {{date}}",
+    "status": {
+      "pending": "Under review",
+      "approved": "Approved",
+      "rejected": "Not approved"
+    },
+    "pendingTitle": "Your request is being reviewed",
+    "pendingMessage": "We'll update this page as soon as an admin decides.",
+    "rejectedTitle": "Your last request wasn't approved",
+    "rejectedMessage": "You can fix the details below and send a new request.",
+    "adminReason": "Admin's note: {{note}}",
+    "approvedTitle": "You're a Dawri technician",
+    "approvedMessage": "New jobs in your city appear in the Jobs tab.",
+    "openJobs": "Open my jobs",
+    "adminNote": "Admin accounts can't apply as technicians.",
+    "guestTitle": "Create an account first",
+    "guestMessage": "Technicians need a real account so customers and admins can reach them. Your data will be kept.",
+    "errors": {
+      "city": "Pick your city",
+      "years": "Enter your years of experience (0–60)",
+      "experience": "Keep it under 1000 characters",
+      "alreadyTechnician": "You're already a technician.",
+      "pending": "You already have a request under review.",
+      "reviewed": "This request was already reviewed.",
+      "notFound": "This request no longer exists."
     }
   }
 }

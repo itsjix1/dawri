@@ -193,6 +193,20 @@ export default function SettingsScreen() {
         onChange={feedback.setVibrationOn}
       />
 
+      {profile?.role === 'customer' ? (
+        <>
+          <AppText variant="label" color="textMuted" style={styles.section}>
+            {t('apply.section')}
+          </AppText>
+          <ListRow
+            icon="hammer"
+            title={t('apply.title')}
+            subtitle={t('apply.rowSubtitle')}
+            onPress={() => router.push('/technician/apply')}
+          />
+        </>
+      ) : null}
+
       <AppText variant="label" color="textMuted" style={styles.section}>
         {t('settings.aboutSection')}
       </AppText>
