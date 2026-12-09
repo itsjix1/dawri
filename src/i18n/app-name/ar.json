@@ -1,4 +1,9 @@
 {
-  "CFBundleDisplayName": "دوري",
-  "CFBundleName": "دوري"
+  "ios": {
+    "CFBundleDisplayName": "دوري",
+    "CFBundleName": "دوري"
+  },
+  "android": {
+    "app_name": "دوري"
+  }
 }

@@ -13,6 +13,7 @@
       "bundleIdentifier": "com.itsjix1.dawri",
       "infoPlist": {
         "ExpoLocalization_supportsRTL": false,
+        "CFBundleAllowMixedLocalizations": true,
         "CFBundleLocalizations": [
           "en",
           "ar"

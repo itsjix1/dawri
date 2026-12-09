@@ -1,4 +1,9 @@
 {
-  "CFBundleDisplayName": "Dawri",
-  "CFBundleName": "Dawri"
+  "ios": {
+    "CFBundleDisplayName": "Dawri",
+    "CFBundleName": "Dawri"
+  },
+  "android": {
+    "app_name": "Dawri"
+  }
 }
