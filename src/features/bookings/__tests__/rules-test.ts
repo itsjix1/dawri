@@ -1,9 +1,14 @@
 import { cityFromText } from '../cities';
 import {
+  awaitsQuoteDecision,
   bookableDates,
   bookingErrorKey,
+  bookingPriceView,
   canCustomerCancel,
+  canSendQuote,
+  needsQuoteApproval,
   servicePrice,
+  servicePriceView,
   sortServicesForTask,
   technicianNextStatus,
   validateDetails,
@@ -87,5 +92,38 @@ describe('cityFromText', () => {
     expect(cityFromText(' Erbil ')).toBe('erbil');
     expect(cityFromText(null)).toBe('baghdad');
     expect(cityFromText('Atlantis')).toBe('baghdad');
+  });
+});
+
+describe('pricing', () => {
+  const fixed = { price_iqd: 15000, price_max_iqd: null, pricing_type: 'fixed' as const, per_unit: true };
+  const estimated = { price_iqd: 20000, price_max_iqd: 150000, pricing_type: 'estimated' as const, per_unit: false };
+
+  it('shows a fixed price or an estimated range for the asset', () => {
+    expect(servicePriceView(fixed, 3)).toEqual({ min: 45000, max: null });
+    expect(servicePriceView(estimated, 3)).toEqual({ min: 20000, max: 150000 });
+    expect(servicePriceView({ ...estimated, per_unit: true }, 2)).toEqual({ min: 40000, max: 300000 });
+  });
+
+  it('shows the final price once known, else the estimate', () => {
+    expect(bookingPriceView({ price_iqd: 20000, price_max_iqd: 150000, final_price_iqd: null })).toEqual({ min: 20000, max: 150000 });
+    expect(bookingPriceView({ price_iqd: 20000, price_max_iqd: 150000, final_price_iqd: 65000 })).toEqual({ min: 65000, max: null });
+  });
+
+  it('lets the technician quote only on accepted estimated jobs, until approved', () => {
+    const job = { pricing_type: 'estimated' as const, status: 'on_the_way' as const, quote_status: 'none' as const };
+    expect(canSendQuote(job)).toBe(true);
+    expect(canSendQuote({ ...job, quote_status: 'sent' })).toBe(true);
+    expect(canSendQuote({ ...job, quote_status: 'approved' })).toBe(false);
+    expect(canSendQuote({ ...job, status: 'assigned' })).toBe(false);
+    expect(canSendQuote({ ...job, pricing_type: 'fixed' })).toBe(false);
+  });
+
+  it('needs the customer approval before finishing an estimated job', () => {
+    expect(needsQuoteApproval({ pricing_type: 'estimated', quote_status: 'sent' })).toBe(true);
+    expect(needsQuoteApproval({ pricing_type: 'estimated', quote_status: 'approved' })).toBe(false);
+    expect(needsQuoteApproval({ pricing_type: 'fixed', quote_status: 'none' })).toBe(false);
+    expect(awaitsQuoteDecision({ status: 'accepted', quote_status: 'sent' })).toBe(true);
+    expect(awaitsQuoteDecision({ status: 'cancelled', quote_status: 'sent' })).toBe(false);
   });
 });

@@ -6,12 +6,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Badge } from '@/components/badge';
 import { ASSET_ICON } from '@/features/assets/display';
-import { formatIQD } from '@/features/history/display';
 import { formatDate } from '@/lib/format';
 import { useLanguage } from '@/providers/language-provider';
 import { radius, spacing, useTheme } from '@/theme';
 
-import { BOOKING_TONE, serviceTitle } from './display';
+import { BOOKING_TONE, formatPrice, serviceTitle } from './display';
+import { bookingPriceView } from './rules';
 import type { Booking } from './types';
 
 /** A booking in a list. `forTechnician` shows the area instead of the price. */
@@ -39,7 +39,7 @@ export function BookingCard({ booking, forTechnician = false }: { booking: Booki
         <View style={styles.row}>
           <Badge label={t(`bookings.status.${booking.status}`)} tone={BOOKING_TONE[booking.status]} />
           <AppText variant="caption" color="accentText">
-            {formatIQD(booking.price_iqd, t, language)}
+            {formatPrice(bookingPriceView(booking), t, language)}
           </AppText>
         </View>
       </View>

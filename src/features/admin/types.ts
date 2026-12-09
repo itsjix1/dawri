@@ -1,4 +1,4 @@
-import type { BookingStatus } from '@/features/bookings/types';
+import type { BookingStatus, PricingType } from '@/features/bookings/types';
 import type { AssetType } from '@/features/maintenance/types';
 
 /** A service as the admin sees it (inactive ones too). */
@@ -10,7 +10,9 @@ export type AdminService = {
   title_en: string;
   description_ar: string;
   description_en: string;
+  pricing_type: PricingType;
   price_iqd: number;
+  price_max_iqd: number | null;
   per_unit: boolean;
   duration_minutes: number;
   sort_order: number;

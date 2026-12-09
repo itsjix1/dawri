@@ -15,6 +15,7 @@ import { adminErrorMessage } from '@/features/admin/errors';
 import { checkServiceForm, serviceFormFrom, type ServiceForm } from '@/features/admin/forms';
 import type { AdminService } from '@/features/admin/types';
 import { localized } from '@/features/maintenance/display';
+import type { PricingType } from '@/features/bookings/types';
 import type { AssetType, MaintenanceTemplate } from '@/features/maintenance/types';
 import { useQuery } from '@/lib/use-query';
 import { useFeedback } from '@/providers/feedback-provider';
@@ -107,13 +108,36 @@ function ServiceEditor({ service, templates }: { service: AdminService | null; t
         multiline
         maxLength={500}
       />
+      <AppText variant="label" color="textMuted">
+        {t('admin.services.pricingType')}
+      </AppText>
+      <SegmentedControl<PricingType>
+        options={[
+          { value: 'fixed', label: t('admin.services.pricing.fixed') },
+          { value: 'estimated', label: t('admin.services.pricing.estimated') },
+        ]}
+        value={form.pricingType}
+        onChange={(v) => set('pricingType', v)}
+      />
+      <AppText variant="caption" color="textMuted">
+        {t(`admin.services.pricingHint.${form.pricingType}`)}
+      </AppText>
       <TextField
-        label={t('admin.services.price')}
+        label={form.pricingType === 'estimated' ? t('admin.services.priceMin') : t('admin.services.price')}
         value={form.priceText}
         onChangeText={(v) => set('priceText', v)}
         keyboardType="number-pad"
         error={err('price')}
       />
+      {form.pricingType === 'estimated' ? (
+        <TextField
+          label={t('admin.services.priceMax')}
+          value={form.priceMaxText}
+          onChangeText={(v) => set('priceMaxText', v)}
+          keyboardType="number-pad"
+          error={err('priceMax')}
+        />
+      ) : null}
       {form.assetType === 'home' ? (
         <SwitchRow
           label={t('admin.services.perUnit')}

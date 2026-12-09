@@ -16,19 +16,19 @@ import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { createBooking, listServices } from '@/features/bookings/api';
 import { CITY_CODES, cityFromText, type CityCode } from '@/features/bookings/cities';
-import { serviceDescription, serviceTitle } from '@/features/bookings/display';
+import { formatPrice, serviceDescription, serviceTitle } from '@/features/bookings/display';
 import {
   bookableDates,
   bookingErrorKey,
-  servicePrice,
+  servicePriceView,
   sortServicesForTask,
   toAsciiDigits,
   validateDetails,
   type DetailsErrors,
   type DetailsForm,
+  type PriceView,
 } from '@/features/bookings/rules';
 import { TIME_SLOTS, type Service, type TimeSlot } from '@/features/bookings/types';
-import { formatIQD } from '@/features/history/display';
 import { getTask, type TaskWithContext } from '@/features/maintenance/api';
 import { todayISO, type ISODate } from '@/features/maintenance/dates';
 import { localized } from '@/features/maintenance/display';
@@ -95,7 +95,8 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
   const [saveError, setSaveError] = useState<{ message: string; detail?: string } | null>(null);
 
   const service = services.find((s) => s.id === serviceId) ?? services[0];
-  const price = servicePrice(service, acUnits);
+  const price = servicePriceView(service, acUnits);
+  const estimated = service.pricing_type === 'estimated';
 
   const goToConfirm = () => {
     const found = validateDetails(details);
@@ -153,7 +154,7 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
             <ServiceOption
               key={s.id}
               service={s}
-              price={servicePrice(s, acUnits)}
+              price={servicePriceView(s, acUnits)}
               acUnits={acUnits}
               recommended={s.template_ids.includes(task.template_id)}
               selected={s.id === serviceId}
@@ -261,11 +262,16 @@ function BookingWizard({ task, services }: { task: TaskWithContext; services: Se
           </Card>
           <Card variant="highlight">
             <AppText variant="label" color="onPrimary">
-              {t('bookings.new.total')}
+              {estimated ? t('quotes.estimatedTotal') : t('bookings.new.total')}
             </AppText>
             <AppText variant="display" color="onPrimary">
-              {formatIQD(price, t, language)}
+              {formatPrice(price, t, language)}
             </AppText>
+            {estimated ? (
+              <AppText variant="caption" color="onPrimary">
+                {t('quotes.estimatedNote')}
+              </AppText>
+            ) : null}
             <AppText variant="caption" color="onPrimary">
               {t('bookings.new.payNote')}
             </AppText>
@@ -288,7 +294,7 @@ function ServiceOption({
   onPress,
 }: {
   service: Service;
-  price: number;
+  price: PriceView;
   acUnits: number | null;
   recommended: boolean;
   selected: boolean;
@@ -311,7 +317,7 @@ function ServiceOption({
           {serviceTitle(service, language)}
         </AppText>
         <AppText variant="heading" color="accentText">
-          {formatIQD(price, t, language)}
+          {formatPrice(price, t, language)}
         </AppText>
       </View>
       <AppText variant="caption" color="textMuted">
@@ -319,13 +325,14 @@ function ServiceOption({
       </AppText>
       <View style={styles.optionTop}>
         {recommended ? <Badge label={t('bookings.new.recommended')} tone="primary" /> : null}
+        {service.pricing_type === 'estimated' ? <Badge label={t('quotes.badge')} tone="neutral" /> : null}
         <AppText variant="caption" color="textMuted">
           {t('bookings.new.duration', { n: formatNumber(service.duration_minutes, language) })}
         </AppText>
         {service.per_unit ? (
           <AppText variant="caption" color="textMuted">
             {t('bookings.new.perUnit', {
-              price: formatIQD(service.price_iqd, t, language),
+              price: formatPrice(servicePriceView(service, 1), t, language),
               n: formatNumber(Math.max(1, acUnits ?? 1), language),
             })}
           </AppText>

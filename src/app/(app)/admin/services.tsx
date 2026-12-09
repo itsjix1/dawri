@@ -9,8 +9,8 @@ import { QueryBoundary } from '@/components/query-boundary';
 import { Screen } from '@/components/screen';
 import { listAllServices } from '@/features/admin/api';
 import { ListRow } from '@/components/list-row';
-import { serviceTitle } from '@/features/bookings/display';
-import { formatIQD } from '@/features/history/display';
+import { formatPrice, serviceTitle } from '@/features/bookings/display';
+import { servicePriceView } from '@/features/bookings/rules';
 import { useQuery } from '@/lib/use-query';
 import { useLanguage } from '@/providers/language-provider';
 
@@ -43,11 +43,16 @@ export default function AdminServicesScreen() {
                       title={serviceTitle(s, language)}
                       subtitle={
                         s.per_unit
-                          ? t('admin.services.pricePerUnit', { price: formatIQD(s.price_iqd, t, language) })
-                          : formatIQD(s.price_iqd, t, language)
+                          ? t('admin.services.pricePerUnit', { price: formatPrice(servicePriceView(s, 1), t, language) })
+                          : formatPrice(servicePriceView(s, 1), t, language)
                       }
                       muted={!s.is_active}
-                      badges={!s.is_active ? <Badge label={t('admin.disabled')} tone="neutral" /> : null}
+                      badges={
+                        <>
+                          {s.pricing_type === 'estimated' ? <Badge label={t('quotes.badge')} tone="primary" /> : null}
+                          {!s.is_active ? <Badge label={t('admin.disabled')} tone="neutral" /> : null}
+                        </>
+                      }
                       onPress={() => router.push({ pathname: '/admin/service/[id]', params: { id: s.id } })}
                     />
                   )),

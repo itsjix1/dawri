@@ -476,7 +476,10 @@
       "accepted": "Technician confirmed",
       "on_the_way": "Technician on the way",
       "done": "Job done",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "quoted": "Final price sent",
+      "quote_approved": "Price approved by the customer",
+      "quote_rejected": "Price rejected by the customer"
     },
     "slots": {
       "morning": "Morning",
@@ -518,7 +521,7 @@
       "recommended": "For this task",
       "duration": "About {{n}} min",
       "perUnit": "{{price}} per unit × {{n}}",
-      "fixedPriceNote": "Fixed prices: what you see is what you pay, parts listed in the description included.",
+      "fixedPriceNote": "Fixed prices are what you pay. Services marked \"Price after inspection\" show a range; the technician sends the final price for your approval.",
       "date": "Day",
       "slot": "Time",
       "city": "City",
@@ -683,7 +686,18 @@
       "duration": "Duration (minutes)",
       "covers": "Covers these tasks (shown first when booking them)",
       "activeHint": "Disabled services can't be booked.",
-      "priceNote": "Price changes only affect new bookings. Existing bookings keep their price."
+      "priceNote": "Price changes only affect new bookings. Existing bookings keep their price.",
+      "pricingType": "Pricing",
+      "pricing": {
+        "fixed": "Fixed",
+        "estimated": "Estimated"
+      },
+      "pricingHint": {
+        "fixed": "One announced price.",
+        "estimated": "A range. The technician sends the final price after inspecting, and the customer approves it."
+      },
+      "priceMin": "Minimum price (IQD)",
+      "priceMax": "Maximum price (IQD)"
     },
     "templates": {
       "title": "Maintenance templates",
@@ -755,7 +769,8 @@
       "isAdmin": "This account is an admin.",
       "technicianNotFound": "This technician isn't available any more.",
       "notAllowed": "Only admins can do this.",
-      "invalidValues": "Some values aren't allowed. Check the form."
+      "invalidValues": "Some values aren't allowed. Check the form.",
+      "priceMax": "Enter a maximum at least as high as the minimum (up to 100,000,000)"
     },
     "applications": {
       "title": "Technician requests",
@@ -942,6 +957,37 @@
       "pending": "You already have a request under review.",
       "reviewed": "This request was already reviewed.",
       "notFound": "This request no longer exists."
+    }
+  },
+  "quotes": {
+    "range": "{{min}} – {{max}}",
+    "badge": "Price after inspection",
+    "title": "Price",
+    "estimate": "Estimate: {{price}}",
+    "estimatedTotal": "Estimated price",
+    "estimatedNote": "The technician inspects first and sends you the final price in the app. Work starts only after you approve it.",
+    "notYet": "The technician will send the final price after inspecting.",
+    "waitingCustomer": "Final price sent: {{price}}. Waiting for the customer to approve.",
+    "approved": "Final price approved: {{price}}",
+    "rejected": "Quote of {{price}} was rejected.",
+    "sendTitle": "Send the final price",
+    "sendHint": "After inspecting, enter the full price (labour + parts). Estimate shown to the customer: {{price}}.",
+    "amount": "Final price (IQD)",
+    "note": "What's included (optional)",
+    "notePlaceholder": "e.g. new capacitor + gas refill",
+    "send": "Send to customer",
+    "update": "Update the price",
+    "decideTitle": "Final price from the technician",
+    "decideHint": "Approve to let the work start. If you reject, the booking is cancelled.",
+    "approve": "Approve price",
+    "reject": "Reject",
+    "rejectTitle": "Reject this price?",
+    "rejectMessage": "The booking will be cancelled.",
+    "finishAfterApproval": "You can finish the job once the customer approves the final price.",
+    "errors": {
+      "amount": "Enter a price between 1,000 and 100,000,000 IQD",
+      "required": "The customer has to approve the final price first.",
+      "fixedPrice": "This service has a fixed price."
     }
   }
 }

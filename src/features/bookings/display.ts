@@ -1,6 +1,11 @@
+import type { TFunction } from 'i18next';
+
 import type { BadgeTone } from '@/components/badge';
+import { formatIQD } from '@/features/history/display';
+import { formatNumber } from '@/lib/format';
 import type { Language } from '@/i18n';
 
+import type { PriceView } from './rules';
 import type { BookingStatus } from './types';
 
 export const BOOKING_TONE: Record<BookingStatus, BadgeTone> = {
@@ -21,4 +26,10 @@ export function serviceDescription(
   language: Language,
 ): string {
   return language === 'ar' ? service.description_ar : service.description_en;
+}
+
+/** "35,000 IQD", or "20,000 – 150,000 IQD" for an estimate. */
+export function formatPrice(price: PriceView, t: TFunction, language: Language): string {
+  if (price.max === null || price.max === price.min) return formatIQD(price.min, t, language);
+  return t('quotes.range', { min: formatNumber(price.min, language), max: formatIQD(price.max, t, language) });
 }

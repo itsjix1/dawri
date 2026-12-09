@@ -120,3 +120,13 @@ export async function setBookingStatus(id: string, status: BookingStatus): Promi
 export async function rejectBooking(id: string): Promise<void> {
   await run(supabase.rpc('reject_booking', { p_booking_id: id }));
 }
+
+/** Technician: the final price after inspecting (estimated services). Can be corrected until approved. */
+export async function sendQuote(id: string, amount: number, note: string | null): Promise<void> {
+  await run(supabase.rpc('send_quote', { p_booking_id: id, p_amount: amount, p_note: note }));
+}
+
+/** Customer: approve the quote (work may start) or reject it (the booking is cancelled). */
+export async function respondToQuote(id: string, approve: boolean, note: string | null): Promise<void> {
+  await run(supabase.rpc('respond_to_quote', { p_booking_id: id, p_approve: approve, p_note: note }));
+}

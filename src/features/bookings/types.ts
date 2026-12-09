@@ -2,7 +2,20 @@ import type { ISODate } from '@/features/maintenance/dates';
 import type { AssetType } from '@/features/maintenance/types';
 
 export type BookingStatus = 'pending' | 'assigned' | 'accepted' | 'on_the_way' | 'done' | 'cancelled';
-export type BookingEventType = 'created' | 'assigned' | 'rejected' | 'accepted' | 'on_the_way' | 'done' | 'cancelled';
+export type BookingEventType =
+  | 'created'
+  | 'assigned'
+  | 'rejected'
+  | 'accepted'
+  | 'on_the_way'
+  | 'done'
+  | 'cancelled'
+  | 'quoted'
+  | 'quote_approved'
+  | 'quote_rejected';
+/** fixed = one announced price · estimated = a range; the technician quotes after inspecting */
+export type PricingType = 'fixed' | 'estimated';
+export type QuoteStatus = 'none' | 'sent' | 'approved' | 'rejected';
 export type TimeSlot = 'morning' | 'afternoon' | 'evening';
 export const TIME_SLOTS: TimeSlot[] = ['morning', 'afternoon', 'evening'];
 
@@ -15,7 +28,11 @@ export type Service = {
   title_en: string;
   description_ar: string;
   description_en: string;
+  pricing_type: PricingType;
+  /** Fixed price, or the minimum of the range. */
   price_iqd: number;
+  /** Maximum of the range (estimated services only). */
+  price_max_iqd: number | null;
   per_unit: boolean;
   duration_minutes: number;
   sort_order: number;
@@ -40,7 +57,16 @@ export type Booking = {
   service_id: string;
   technician_id: string | null;
   asset_type: AssetType;
+  pricing_type: PricingType;
+  /** At booking: the fixed price, or the minimum of the estimate. */
   price_iqd: number;
+  price_max_iqd: number | null;
+  /** What the customer pays: the fixed price or the approved quote (null = not known yet). */
+  final_price_iqd: number | null;
+  quote_iqd: number | null;
+  quote_note: string | null;
+  quote_status: QuoteStatus;
+  quoted_at: string | null;
   asset_label: string;
   customer_name: string;
   technician_name: string | null;

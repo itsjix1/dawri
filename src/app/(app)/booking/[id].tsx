@@ -15,9 +15,17 @@ import { StarRating } from '@/components/star-rating';
 import { AdminBookingActions } from '@/features/admin/admin-booking-actions';
 import { getBooking, rejectBooking, setBookingStatus } from '@/features/bookings/api';
 import { BookingTimeline } from '@/features/bookings/booking-timeline';
-import { BOOKING_TONE, serviceTitle } from '@/features/bookings/display';
+import { BOOKING_TONE, formatPrice, serviceTitle } from '@/features/bookings/display';
+import { QuoteCard } from '@/features/bookings/quote-card';
 import { RatingCard } from '@/features/bookings/rating-card';
-import { bookingErrorKey, canCustomerCancel, isOpen, technicianNextStatus } from '@/features/bookings/rules';
+import {
+  bookingErrorKey,
+  bookingPriceView,
+  canCustomerCancel,
+  isOpen,
+  needsQuoteApproval,
+  technicianNextStatus,
+} from '@/features/bookings/rules';
 import type { Booking, BookingStatus } from '@/features/bookings/types';
 import { formatIQD } from '@/features/history/display';
 import { friendlyError } from '@/lib/errors';
@@ -110,7 +118,7 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
     if (status === 'done') {
       confirm(
         t('jobs.done.title'),
-        t('jobs.done.message', { price: formatIQD(booking.price_iqd, t, language) }),
+        t('jobs.done.message', { price: formatIQD(booking.final_price_iqd ?? booking.price_iqd, t, language) }),
         t('jobs.done.confirm'),
         go,
       );
@@ -130,7 +138,7 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
         <View style={styles.row}>
           <Badge label={t(`bookings.status.${booking.status}`)} tone={BOOKING_TONE[booking.status]} />
           <AppText variant="heading" color="accentText">
-            {formatIQD(booking.price_iqd, t, language)}
+            {formatPrice(bookingPriceView(booking), t, language)}
           </AppText>
         </View>
         <AppText color="textMuted">{t(`bookings.statusHint.${viewer === 'technician' ? 'technician' : 'customer'}.${booking.status}`)}</AppText>
@@ -210,12 +218,19 @@ function BookingDetail({ booking, reload }: { booking: Booking; reload: () => vo
       ) : null}
       {viewer === 'admin' && isOpen(booking.status) ? <AdminBookingActions booking={booking} onDone={reload} /> : null}
 
+      <QuoteCard booking={booking} viewer={viewer} onChanged={reload} />
+
       {/* Actions for this viewer. The database checks every change again. */}
       {viewer === 'technician' && booking.status === 'assigned' ? (
         <>
           <Button title={t('jobs.actions.accepted')} onPress={() => onAdvance('accepted')} loading={busy === 'accepted'} disabled={!!busy} />
           <Button title={t('jobs.actions.reject')} variant="danger" onPress={onReject} loading={busy === 'reject'} disabled={!!busy} />
         </>
+      ) : next === 'done' && needsQuoteApproval(booking) ? (
+        // Estimated job: the customer must approve the final price before the work.
+        <AppText color="textMuted" style={styles.center}>
+          {t('quotes.finishAfterApproval')}
+        </AppText>
       ) : next ? (
         <Button title={t(`jobs.actions.${next}`)} onPress={() => onAdvance(next)} loading={busy === next} disabled={!!busy} />
       ) : null}
@@ -244,5 +259,6 @@ function InfoRow({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: s
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   flex: { flex: 1 },
+  center: { textAlign: 'center' },
   section: { marginTop: spacing.sm },
 });

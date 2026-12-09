@@ -40,6 +40,18 @@ describe('checkServiceForm', () => {
   it('per unit only applies to homes (AC units)', () => {
     expect(checkServiceForm({ ...valid, assetType: 'car' }).values?.per_unit).toBe(false);
   });
+  it('estimated services need a maximum at least the minimum', () => {
+    const est = { ...valid, pricingType: 'estimated' as const, priceText: '20000' };
+    expect(checkServiceForm({ ...est, priceMaxText: '150,000' }).values).toMatchObject({
+      pricing_type: 'estimated',
+      price_iqd: 20000,
+      price_max_iqd: 150000,
+    });
+    expect(checkServiceForm({ ...est, priceMaxText: '10000' }).errors.priceMax).toBe('admin.errors.priceMax');
+    expect(checkServiceForm({ ...est, priceMaxText: '' }).errors.priceMax).toBe('admin.errors.priceMax');
+    // Fixed services never keep a maximum.
+    expect(checkServiceForm({ ...valid, priceMaxText: '99999' }).values?.price_max_iqd).toBeNull();
+  });
   it('rejects bad codes, prices and durations', () => {
     const { values, errors } = checkServiceForm({ ...valid, code: 'a b', priceText: '500', durationText: '5' });
     expect(values).toBeNull();

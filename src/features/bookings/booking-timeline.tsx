@@ -16,6 +16,9 @@ const ICONS: Record<BookingEventType, keyof typeof Ionicons.glyphMap> = {
   on_the_way: 'car',
   done: 'checkmark-done',
   cancelled: 'ban',
+  quoted: 'pricetag',
+  quote_approved: 'thumbs-up',
+  quote_rejected: 'thumbs-down',
 };
 
 function formatTime(iso: string, language: string): string {

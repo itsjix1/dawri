@@ -5,7 +5,7 @@
  */
 import { addDays, type ISODate } from '@/features/maintenance/dates';
 
-import type { BookingStatus, Service } from './types';
+import type { Booking, BookingStatus, Service } from './types';
 
 /** Bookable from tomorrow, for this many days (the database allows up to 30). */
 export const BOOKING_DAYS_AHEAD = 14;
@@ -14,9 +14,51 @@ export function bookableDates(today: ISODate, count = BOOKING_DAYS_AHEAD): ISODa
   return Array.from({ length: count }, (_, i) => addDays(today, i + 1));
 }
 
-/** The fixed price for this asset: per AC unit for per-unit services. */
+/** The fixed price (or the estimate's minimum) for this asset: per AC unit for per-unit services. */
 export function servicePrice(service: Pick<Service, 'price_iqd' | 'per_unit'>, acUnits: number | null): number {
   return service.per_unit ? service.price_iqd * Math.max(1, acUnits ?? 1) : service.price_iqd;
+}
+
+/** A price to show: one amount, or a min–max estimate. */
+export type PriceView = { min: number; max: number | null };
+
+/** What this asset would pay: the fixed price, or the estimated range (× AC units if per unit). */
+export function servicePriceView(
+  service: Pick<Service, 'price_iqd' | 'price_max_iqd' | 'pricing_type' | 'per_unit'>,
+  acUnits: number | null,
+): PriceView {
+  const units = service.per_unit ? Math.max(1, acUnits ?? 1) : 1;
+  return {
+    min: service.price_iqd * units,
+    max: service.pricing_type === 'estimated' && service.price_max_iqd !== null ? service.price_max_iqd * units : null,
+  };
+}
+
+/** A booking's price: the final one when known, else the estimate. */
+export function bookingPriceView(
+  b: Pick<Booking, 'price_iqd' | 'price_max_iqd' | 'final_price_iqd'>,
+): PriceView {
+  if (b.final_price_iqd !== null) return { min: b.final_price_iqd, max: null };
+  return { min: b.price_iqd, max: b.price_max_iqd };
+}
+
+/** The technician may send (or correct) the final price: estimated job, accepted, not approved yet. */
+export function canSendQuote(b: Pick<Booking, 'pricing_type' | 'status' | 'quote_status'>): boolean {
+  return (
+    b.pricing_type === 'estimated' &&
+    (b.status === 'accepted' || b.status === 'on_the_way') &&
+    (b.quote_status === 'none' || b.quote_status === 'sent')
+  );
+}
+
+/** Estimated jobs can only be finished after the customer approved the quote. */
+export function needsQuoteApproval(b: Pick<Booking, 'pricing_type' | 'quote_status'>): boolean {
+  return b.pricing_type === 'estimated' && b.quote_status !== 'approved';
+}
+
+/** The customer must approve or reject a quote that is waiting. */
+export function awaitsQuoteDecision(b: Pick<Booking, 'status' | 'quote_status'>): boolean {
+  return b.quote_status === 'sent' && (b.status === 'accepted' || b.status === 'on_the_way');
 }
 
 /** Services that cover this task first (recommended), then the others, by sort order. */
@@ -89,6 +131,9 @@ const ERROR_KEYS: Record<string, string> = {
   ALREADY_RATED: 'ratings.errors.alreadyRated',
   NOT_RATEABLE: 'ratings.errors.notRateable',
   INVALID_RATING: 'ratings.errors.pickStars',
+  QUOTE_REQUIRED: 'quotes.errors.required',
+  FIXED_PRICE: 'quotes.errors.fixedPrice',
+  INVALID_QUOTE: 'quotes.errors.amount',
 };
 
 export function bookingErrorKey(error: unknown): string | null {

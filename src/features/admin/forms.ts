@@ -3,6 +3,7 @@
  * The limits mirror the database checks. Unit tests: ./__tests__/forms-test.ts
  */
 import { parseWholeNumber } from '@/features/assets/form';
+import type { PricingType } from '@/features/bookings/types';
 import type { AssetType, MaintenanceTemplate, TaskTrigger } from '@/features/maintenance/types';
 
 import type { AdminService, AdminTechnician } from './types';
@@ -27,14 +28,25 @@ export type ServiceForm = {
   titleEn: string;
   descriptionAr: string;
   descriptionEn: string;
+  pricingType: PricingType;
   priceText: string;
+  priceMaxText: string;
   perUnit: boolean;
   durationText: string;
   sortText: string;
   isActive: boolean;
   templateIds: string[];
 };
-type ServiceField = 'code' | 'titleAr' | 'titleEn' | 'descriptionAr' | 'descriptionEn' | 'price' | 'duration' | 'sort';
+type ServiceField =
+  | 'code'
+  | 'titleAr'
+  | 'titleEn'
+  | 'descriptionAr'
+  | 'descriptionEn'
+  | 'price'
+  | 'priceMax'
+  | 'duration'
+  | 'sort';
 export type ServiceValues = Omit<AdminService, 'id'>;
 
 export function serviceFormFrom(s: AdminService | null): ServiceForm {
@@ -45,7 +57,9 @@ export function serviceFormFrom(s: AdminService | null): ServiceForm {
     titleEn: s?.title_en ?? '',
     descriptionAr: s?.description_ar ?? '',
     descriptionEn: s?.description_en ?? '',
+    pricingType: s?.pricing_type ?? 'fixed',
     priceText: s ? String(s.price_iqd) : '',
+    priceMaxText: s?.price_max_iqd ? String(s.price_max_iqd) : '',
     perUnit: s?.per_unit ?? false,
     durationText: s ? String(s.duration_minutes) : '60',
     sortText: s ? String(s.sort_order) : '100',
@@ -58,6 +72,7 @@ export function checkServiceForm(f: ServiceForm): Checked<ServiceValues, Service
   const errors: Errors<ServiceField> = {};
   const code = f.code.trim().toLowerCase();
   const price = parseAmount(f.priceText);
+  const priceMax = f.pricingType === 'estimated' ? parseAmount(f.priceMaxText) : null;
   const duration = parseAmount(f.durationText);
   const sort = parseAmount(f.sortText) ?? 0;
   if (!/^[a-z0-9_]{3,40}$/.test(code)) errors.code = 'admin.errors.code';
@@ -66,6 +81,10 @@ export function checkServiceForm(f: ServiceForm): Checked<ServiceValues, Service
   if (!textOk(f.descriptionAr, 5, 500)) errors.descriptionAr = 'admin.errors.description';
   if (!textOk(f.descriptionEn, 5, 500)) errors.descriptionEn = 'admin.errors.description';
   if (price === null || price < 1000 || price > 100_000_000) errors.price = 'admin.errors.price';
+  // Estimated: the maximum must be at least the minimum (same check as the database).
+  if (f.pricingType === 'estimated' && (priceMax === null || priceMax > 100_000_000 || (price !== null && priceMax < price))) {
+    errors.priceMax = 'admin.errors.priceMax';
+  }
   if (duration === null || duration < 15 || duration > 600) errors.duration = 'admin.errors.duration';
   if (sort > 10_000) errors.sort = 'admin.errors.sort';
   if (Object.keys(errors).length > 0) return { values: null, errors };
@@ -78,7 +97,9 @@ export function checkServiceForm(f: ServiceForm): Checked<ServiceValues, Service
       title_en: f.titleEn.trim(),
       description_ar: f.descriptionAr.trim(),
       description_en: f.descriptionEn.trim(),
+      pricing_type: f.pricingType,
       price_iqd: price!,
+      price_max_iqd: priceMax,
       per_unit: f.assetType === 'home' && f.perUnit,
       duration_minutes: duration!,
       sort_order: sort,
