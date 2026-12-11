@@ -10,6 +10,16 @@ Arabic (right-to-left) and English.
 > Portfolio project: a real-world Expo + Supabase app with offline-friendly guest mode,
 > database-enforced business rules, live updates and tests for the parts that matter.
 
+## Screenshots
+
+| Home | Task | Arabic, RTL | Booking |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" width="200" alt="Home"> | <img src="docs/screenshots/task.png" width="200" alt="Task"> | <img src="docs/screenshots/home-ar.png" width="200" alt="Arabic, RTL"> | <img src="docs/screenshots/booking-ar.png" width="200" alt="Booking"> |
+
+## Download
+
+Android APK: see the [latest release](https://github.com/itsjix1/dawri/releases/latest).
+
 ## Features
 
 **For everyone (no sign-up needed)**
