@@ -46,7 +46,4 @@ example
 /android
 
 # local editor and tooling config
-AGENTS.md
-CLAUDE.md
-.claude/
 .vscode/
