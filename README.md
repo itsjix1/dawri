@@ -10,14 +10,6 @@ Arabic (right-to-left) and English.
 > Portfolio project: a real-world Expo + Supabase app with offline-friendly guest mode,
 > database-enforced business rules, live updates and tests for the parts that matter.
 
-## Screenshots
-
-| Home | Asset & history | Booking | Technician jobs | Admin |
-| --- | --- | --- | --- | --- |
-| ![Home](docs/screenshots/home.png) | ![Asset](docs/screenshots/asset.png) | ![Booking](docs/screenshots/booking.png) | ![Jobs](docs/screenshots/jobs.png) | ![Admin](docs/screenshots/admin.png) |
-
-*(Placeholders: add PNGs to `docs/screenshots/` with these names.)*
-
 ## Features
 
 **For everyone (no sign-up needed)**
@@ -188,7 +180,6 @@ those places to see auto-assignment.
 
 - [PROJECT_PLAN.md](PROJECT_PLAN.md): schema, RLS table and the build phases
 - [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md): every manual step before building an APK
-- [CLAUDE.md](CLAUDE.md): code conventions (naming, RTL, colors, translations)
 
 ## License
 

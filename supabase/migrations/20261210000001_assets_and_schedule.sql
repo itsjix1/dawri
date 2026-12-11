@@ -214,7 +214,7 @@ create policy "maintenance_tasks: owners update own" on public.maintenance_tasks
 create policy "maintenance_tasks: owners delete own" on public.maintenance_tasks
   for delete to authenticated using (owner_id = (select auth.uid()));
 
--- Grants. This project does not grant table access automatically (see CLAUDE.md).
+-- Grants. This project does not grant table access automatically.
 -- Column lists stop users from changing things that must not change
 -- (owner, asset type, which asset a row belongs to).
 grant select, delete on public.assets to authenticated;
