@@ -147,7 +147,7 @@ erDiagram
 2. The same maths also exists **in SQL** (`next_due_after_completion()`), because the
    database moves a task forward when a technician finishes a job. **`npm run test:db`**
    runs every migration in [PGlite](https://pglite.dev) (Postgres in memory, no Docker) and
-   compares the TypeScript and SQL versions on **2,000 random cases**, next to 120 checks of
+   compares the TypeScript and SQL versions on **2,000 random cases**, next to 145 checks of
    the RLS policies and booking, rating, admin and account-deletion rules.
 
 ## Run it locally
